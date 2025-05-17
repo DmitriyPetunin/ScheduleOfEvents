@@ -4,6 +4,7 @@ import jakarta.persistence.*
 
 
 @Entity
+@Table(name = "ticket")
 data class Ticket (
     @Id
     @Column(name = "id")
