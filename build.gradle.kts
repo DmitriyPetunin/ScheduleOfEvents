@@ -9,6 +9,13 @@ plugins {
 group = "ru.kpfu.itis"
 version = "0.0.1-SNAPSHOT"
 
+
+val springVersion: String by project
+val springSecurityVersion: String by project
+val jakartaVersion: String by project
+val hibernateVersion: String by project
+val postgresVersion: String by project
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(17)
@@ -20,6 +27,11 @@ repositories {
 }
 
 dependencies {
+    implementation("org.springframework.security:spring-security-core:$springSecurityVersion")
+    implementation("org.springframework.security:spring-security-core:$springSecurityVersion")
+    implementation("org.springframework.security:spring-security-web:$springSecurityVersion")
+    implementation("org.springframework.security:spring-security-config:$springSecurityVersion")
+    implementation("org.springframework.security:spring-security-taglibs:$springSecurityVersion")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
@@ -31,6 +43,9 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation("org.postgresql:postgresql:42.7.5")
     implementation ("org.springframework.boot:spring-boot-starter-validation:2.4.0")
+
+    compileOnly("org.projectlombok:lombok:1.18.20")
+    annotationProcessor("org.projectlombok:lombok:1.18.20")
 }
 
 kotlin {
