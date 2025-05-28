@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.PostMapping
 @Controller
 class WelcomeController {
 
-
     @GetMapping
     fun showPage(): String{
         return "welcome/welcome"
