@@ -1,6 +1,7 @@
 package ru.kpfu.itis.tomatoevents.util
 
 import lombok.RequiredArgsConstructor
+import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.stereotype.Component
 import org.springframework.validation.Errors
@@ -12,20 +13,19 @@ import ru.kpfu.itis.tomatoevents.service.UserDetailsServiceImpl
 @Component
 @RequiredArgsConstructor
 class UserValidator(
-
+    private val userDetailsService: UserDetailsServiceImpl
 ):Validator {
-    val userDetailsService = UserDetailsServiceImpl()
 
 
     override fun supports(clazz: Class<*>): Boolean {
-        return clazz.equals(User())
+        return User::class.java.isAssignableFrom(clazz)
     }
 
     override fun validate(target: Any, errors: Errors) {
         val user:User = target as User
 
         try {
-            userDetailsService.loadUserByUsername(user.username)
+            userDetailsService.loadUserByUsername(user.userName)
         } catch (e:UsernameNotFoundException){
             return;
         }

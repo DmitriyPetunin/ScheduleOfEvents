@@ -4,20 +4,21 @@ import jakarta.transaction.Transactional
 import lombok.RequiredArgsConstructor
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService
+import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.stereotype.Service
-
+import ru.kpfu.itis.tomatoevents.repository.UserRepository
+import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
 
 
 @Service
 @RequiredArgsConstructor
 class UserDetailsServiceImpl(
-
-):UserDetailsService {
-
-
+    private val userRepository: UserRepository
+) : UserDetailsService {
 
     @Transactional
-    override fun loadUserByUsername(username: String?): UserDetails {
-        TODO("Not yet implemented")
+    override fun loadUserByUsername(username: String): UserDetails {
+        return userRepository.findByUserName(username)?.let ( ::UserDetailsImpl )
+            ?: throw UsernameNotFoundException("Not found user")
     }
 }

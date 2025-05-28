@@ -4,35 +4,37 @@ import jakarta.persistence.*
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotEmpty
+import lombok.Data
+import lombok.NoArgsConstructor
 import java.util.*
 
 @Entity
 @Table(name = "users")
-data class User(
+class User(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    val id: Long? = null,
+    var id: Long? = null,
 
     @NotEmpty
     @Column(name = "username", unique = true)
-    var username: String? = null,
+    var userName: String,
 
     @Column(name = "avatarFileName")
     var avatarFileName: String? = null,
 
-    @Column(name = "name")
-    var name: String? = null,
+    @Column(name = "firstName")
+    var firstName: String,
 
-    @Column(name = "familyName")
-    var familyName: String? = null,
+    @Column(name = "lastName")
+    var lastName: String,
 
-    @Column(name = "surname")
-    var surname: String? = null,
+    @Column(name = "surName")
+    var surName: String? = null,
 
     @Column(name = "password")
-    var password: String? = null,
+    var password: String,
 
     @Email
     @Column(name = "email", unique = true)
@@ -41,17 +43,17 @@ data class User(
     @Column(name = "phone_number")
     var phoneNumber: String? = null,
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "role")
-    var role: Role? = null,
+    @Enumerated(EnumType.STRING)
+    var role: Role,
 
     @Min(value = 0)
     @Column(name = "age")
-    var age: Int? = null,
+    var age: Int,
 
     @OneToMany(mappedBy = "owner", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var events: MutableList<Event> = mutableListOf(),
+    var events: MutableList<Event>,
 
     @OneToMany(mappedBy = "ownerTicket", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var tickets: MutableList<Ticket> = mutableListOf()
+    var tickets: MutableList<Ticket>,
 )
