@@ -7,12 +7,12 @@ import java.util.*
 
 @Entity
 @Table(name = "Hall")
-data class Hall(
+class Hall(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    val id: Int = 0,
+    var id: Int = 0,
 
     @Column(name = "name")
     var name: String? = null,
