@@ -15,7 +15,7 @@ class User(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    var id: Long? = null,
+    var id: Long,
 
     @NotEmpty
     @Column(name = "username", unique = true)

@@ -5,12 +5,12 @@ import jakarta.persistence.*
 
 @Entity
 @Table(name = "Price")
-data class Price(
+class Price(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    val id: Int = 0,
+    var id: Int = 0,
 
     @Column(name = "price")
     var price: Int? = null,
@@ -20,5 +20,5 @@ data class Price(
     var ownerEvent: Event? = null,
 
     @OneToMany(mappedBy = "price", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var tickets: MutableList<Ticket> = mutableListOf(),
+    var tickets: MutableList<Ticket>,
 )
