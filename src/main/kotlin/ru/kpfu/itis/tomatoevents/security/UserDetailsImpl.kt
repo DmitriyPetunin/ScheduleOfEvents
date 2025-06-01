@@ -24,5 +24,5 @@ class UserDetailsImpl(
     override fun getPassword(): String = user.password
 
 
-    override fun getUsername(): String  = user.userName
+    override fun getUsername(): String? = user.userName
 }

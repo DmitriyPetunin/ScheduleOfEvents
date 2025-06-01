@@ -15,26 +15,26 @@ class User(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    var id: Long,
+    var id: Long = 0,
 
     @NotEmpty
     @Column(name = "username", unique = true)
-    var userName: String,
+    var userName: String? = "",
 
     @Column(name = "avatarFileName")
     var avatarFileName: String? = null,
 
     @Column(name = "firstName")
-    var firstName: String,
+    var firstName: String? = "",
 
     @Column(name = "lastName")
-    var lastName: String,
+    var lastName: String? = "",
 
     @Column(name = "surName")
     var surName: String? = null,
 
     @Column(name = "password")
-    var password: String,
+    var password: String = "",
 
     @Email
     @Column(name = "email", unique = true)
@@ -45,15 +45,15 @@ class User(
 
     @Column(name = "role")
     @Enumerated(EnumType.STRING)
-    var role: Role,
+    var role: Role = Role.USER,
 
     @Min(value = 0)
     @Column(name = "age")
-    var age: Int,
+    var age: Int = 0,
 
     @OneToMany(mappedBy = "owner", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var events: MutableList<Event>,
+    var events: MutableList<Event> = mutableListOf(),
 
     @OneToMany(mappedBy = "ownerTicket", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var tickets: MutableList<Ticket>,
+    var tickets: MutableList<Ticket> = mutableListOf(),
 )

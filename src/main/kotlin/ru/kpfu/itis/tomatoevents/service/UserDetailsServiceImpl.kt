@@ -1,7 +1,6 @@
 package ru.kpfu.itis.tomatoevents.service
 
 import jakarta.transaction.Transactional
-import lombok.RequiredArgsConstructor
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
@@ -12,19 +11,27 @@ import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
 
 
 @Service
-@RequiredArgsConstructor
 class UserDetailsServiceImpl(
     private val userRepository: UserRepository
 ) : UserDetailsService {
 
     @Transactional
     override fun loadUserByUsername(username: String): UserDetails {
-        return userRepository.findByUserName(username)?.let ( ::UserDetailsImpl )
-            ?: throw UsernameNotFoundException("Not found user")
+        val user = userRepository.findByUserName(username)
+        return user
+            ?.let (::UserDetailsImpl )
+            ?: throw UsernameNotFoundException("User '$username' not found")
     }
 
-    fun findByUserName(username: String):User? {
-        return userRepository.findByUserName(username)
-    }
+    fun findById(id: Long): User? = userRepository.findById(id).orElse(null)
 
+    fun findAll(): List<User> = userRepository.findAll().toList()
+
+    @Transactional
+    fun save(person: User) = userRepository.save(person)
+
+    fun findByUsername(username: String): User? = userRepository.findByUserName(username)
+
+    @Transactional
+    fun delete(id: Long) = userRepository.deleteById(id)
 }
