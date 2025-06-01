@@ -33,4 +33,9 @@ class EventService(
     fun findAllByCategoryOrName(name:String):List<Event> {
         return eventRepository.findAllByNameStartingWithOrCategoryStartingWith(name,name)
     }
+    @Transactional
+    fun updateEvent(id:Long,eventUpdate:Event){
+        eventUpdate.id = id
+        eventRepository.save(eventUpdate)
+    }
 }

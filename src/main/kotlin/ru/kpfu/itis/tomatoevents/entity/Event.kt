@@ -1,6 +1,7 @@
 package ru.kpfu.itis.tomatoevents.entity
 
 import jakarta.persistence.*
+import lombok.NoArgsConstructor
 import java.util.Date
 
 
@@ -10,39 +11,41 @@ class Event (
     @Id
     @Column(name = "id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id:Long,
+    var id:Long = 0,
 
     @Column(name = "status")
-    var status:Boolean,
+    var status:Boolean = false,
 
     @Column(name = "name")
-    var name:String,
+    var name:String = "",
 
     @Column(name = "date")
-    var date:Date,
+    var date:Date = Date(),
 
     @Column(name = "duration")
-    var duration:Long,
+    var duration:Long = 0,
 
     @Column(name = "description")
-    var description:String,
+    var description:String = "",
 
     @Column(name = "category")
-    var category:String,
+    var category:String = "",
 
     @Column(name = "age")
-    var age:String,
+    var age:String = "",
 
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id")
-    var owner:User,
+    var owner:User = User(),
 
     @OneToMany(mappedBy = "event")
-    var tickets:MutableList<Ticket>,
+    var tickets:MutableList<Ticket> = mutableListOf(),
+
+    @OneToMany(mappedBy = "ownerEvent")
+    var prices:MutableList<Price> = mutableListOf(),
 
 
     @ManyToOne
     @JoinColumn(name = "hall_id", referencedColumnName = "id")
-    var hall:Hall,
-
-)
+    var hall:Hall = Hall(),
+    )
