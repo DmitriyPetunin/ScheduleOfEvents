@@ -41,10 +41,10 @@
         </tr>
         </thead>
         <tbody>
-        <tr th:each="event : ${events}">
+        <tr th:each="event : ${eventsPage.content}">
             <td th:text="${event.getId()}"></td>
             <td th:text="${event.getName()}"></td>
-            <td th:text="${event.getOwner().getEmail()}"></td>             <!-- TODO Add .getEmail() -->
+            <td th:text="${event.getOwner().getEmail()}"></td>
             <td th:text="${event.getDescription()}"></td>
             <td th:text="${event.getHall()}"></td>
             <td th:text="${#dates.format(event.getDate(), 'dd.MM.yyyy HH:mm')}"></td>

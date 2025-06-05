@@ -20,7 +20,7 @@ class EventService(
         eventRepository.save(event)
     }
 
-    fun findAll():List<Event> = eventRepository.findAll().toList()
+    fun findAll():List<Event> = eventRepository.findAll()
 
 
     fun findEventByDateBefore() = eventRepository.findByDateBeforeOrderByDateAsc(Date())
