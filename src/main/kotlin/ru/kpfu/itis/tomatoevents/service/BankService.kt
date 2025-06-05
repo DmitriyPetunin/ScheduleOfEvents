@@ -5,19 +5,22 @@ import org.springframework.transaction.annotation.Transactional
 import ru.kpfu.itis.tomatoevents.entity.BankCard
 import ru.kpfu.itis.tomatoevents.repository.BankRepository
 
-
 @Service
+@Transactional(readOnly = true)
 class BankService(
     private val bankRepository: BankRepository
 ) {
 
-    fun findByCardNumber(number:String) = bankRepository.findBankCardByCardNumber(number = number)
+    fun findByCardNumber(cardNumber: String): BankCard? =
+        bankRepository.findBankCardByCardNumber(cardNumber)
 
-
-
-    fun findAll():List<BankCard>{
-        return bankRepository.findAll().toList()
+    @Transactional
+    fun pay(cardNum: String, price: Int) {
+        val bankCard = findByCardNumber(cardNum)
+        bankCard?.balance = bankCard?.balance?.minus(price) ?: 0
     }
+
+    fun findAll(): List<BankCard> = bankRepository.findAll()
 
     @Transactional
     fun save(bankCard: BankCard) = bankRepository.save(bankCard)
