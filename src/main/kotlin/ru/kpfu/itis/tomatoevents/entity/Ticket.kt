@@ -9,7 +9,7 @@ class Ticket (
     @Id
     @Column(name = "id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Int = 0,
+    val id: Int = 0,
 
     @Column(name = "col")
     var col: String? = null,
