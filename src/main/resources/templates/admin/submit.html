@@ -67,66 +67,81 @@
 <div class="container-submit mt-5">
     <h2>Подача заявки на мероприятие</h2>
 
-    <form th:method="PATCH" th:action="@{/submission}" th:object="${event}">
+    <form th:method="POST" th:action="@{/submission}" th:object="${event}">
+        <input type="hidden" name="_method" value="patch" /> <!-- Для поддержки PATCH через POST -->
 
         <div class="mb-3">
             <label for="eventName" class="form-label">Название мероприятия</label>
-            <input th:field="*{name}" type="text" class="form-control" id="eventName" name="name" required>
+            <input th:field="*{name}" type="text" class="form-control" id="eventName" required>
+            <div th:if="${#fields.hasErrors('name')}" class="invalid-feedback" th:errors="*{name}"></div>
         </div>
-        <!--        todo добавить проверку что пользователь вводит число-->
 
         <div class="row mb-3">
             <div class="col-md-3">
                 <label for="eventDate" class="form-label">Дата</label>
-                <input type="date" class="form-control" id="eventDate" name="eventDate" required>
+                <input th:field="*{eventDate}" type="date" class="form-control" id="eventDate" required>
+                <div th:if="${#fields.hasErrors('eventDate')}" class="invalid-feedback" th:errors="*{eventDate}"></div>
             </div>
             <div class="col-md-3">
                 <label for="eventTime" class="form-label">Время</label>
-                <input type="time" class="form-control" id="eventTime" name="eventTime" required>
+                <input th:field="*{eventTime}" type="time" class="form-control" id="eventTime" required>
+                <div th:if="${#fields.hasErrors('eventTime')}" class="invalid-feedback" th:errors="*{eventTime}"></div>
             </div>
             <div class="col-md-3">
-                <label for="duration" class="form-label">Продолжительность</label>
-                <input th:field="*{duration}" type="text" class="form-control" id="duration" name="duration" required>
+                <label for="duration" class="form-label">Продолжительность (мин)</label>
+                <input th:field="*{duration}" type="number" class="form-control" id="duration" required>
+                <div th:if="${#fields.hasErrors('duration')}" class="invalid-feedback" th:errors="*{duration}"></div>
             </div>
-
         </div>
+
         <div class="row mb-3">
             <div class="col-md-3">
                 <label for="category" class="form-label">Категория</label>
-                <input th:field="*{category}" type="text" class="form-control" id="category" name="duration" required>
+                <select th:field="*{category}" class="form-select" id="category" required>
+                    <option value="">Выберите категорию</option>
+                    <option value="CONCERT">Концерт</option>
+                    <option value="THEATER">Театр</option>
+                    <option value="EXHIBITION">Выставка</option>
+                </select>
+                <div th:if="${#fields.hasErrors('category')}" class="invalid-feedback" th:errors="*{category}"></div>
             </div>
             <div class="col-md-3">
                 <label for="age" class="form-label">Возрастное ограничение</label>
-                <input th:field="*{age}" type="text" class="form-control" id="age" name="duration" required>
-            </div>
-            <div class="col-md-3">
-                <label for="hall" class="form-label">Зал:</label>
-                <select class="form-select" id="hall" name="hallId" th:field="*{hall}">
-                    <option th:each="hall1 : ${halls}"
-                            th:value="${hall1.id}"
-                            th:text="${hall1.name}">Hall Name:
-                    </option>
+                <select th:field="*{age}" class="form-select" id="age" required>
+                    <option value="0+">0+</option>
+                    <option value="6+">6+</option>
+                    <option value="12+">12+</option>
+                    <option value="16+">16+</option>
+                    <option value="18+">18+</option>
                 </select>
             </div>
+            <div class="col-md-3">
+                <label for="hall" class="form-label">Зал</label>
+                <select th:field="*{hallId}" class="form-select" id="hall" required>
+                    <option value="">Выберите зал</option>
+                    <option th:each="hall : ${halls}"
+                            th:value="${hall.id}"
+                            th:text="${hall.name}"></option>
+                </select>
+                <div th:if="${#fields.hasErrors('hallId')}" class="invalid-feedback" th:errors="*{hallId}"></div>
+            </div>
         </div>
-
 
         <div class="mb-3">
             <label for="description" class="form-label">Описание</label>
-            <textarea th:field="*{description}" class="form-control" id="description" name="description" rows="3"
-                      required></textarea>
+            <textarea th:field="*{description}" class="form-control" id="description" rows="3" required></textarea>
+            <div th:if="${#fields.hasErrors('description')}" class="invalid-feedback" th:errors="*{description}"></div>
         </div>
 
-
         <div class="mb-3">
-            <label for="prices" class="form-label">Цена за билеты (от самого дешевого до самого дорогого):</label>
-            <div id="prices" class="input-group">
-                <input type="number" name="price1" class="form-control" required placeholder="Дешевый">
-                <input type="number" name="price2" class="form-control" required placeholder="Дороже">
-                <input type="number" name="price3" class="form-control" required placeholder="Средний">
-                <input type="number" name="price4" class="form-control" required placeholder="Дорогой">
-                <input type="number" name="price5" class="form-control" required placeholder="Очень дорогой">
+            <label class="form-label">Цены на билеты</label>
+            <div class="row g-2">
+                <div class="col" th:each="price, stat : *{prices}">
+                    <label th:text="'Цена ' + (stat.index + 1)" class="form-label"></label>
+                    <input type="number" th:field="*{prices[__${stat.index}__]}" class="form-control" required>
+                </div>
             </div>
+            <div th:if="${#fields.hasErrors('prices')}" class="invalid-feedback" th:errors="*{prices}"></div>
         </div>
 
         <button type="submit" class="btn btn-primary">Отправить заявку</button>

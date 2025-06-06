@@ -1,3 +1,17 @@
+CREATE TABLE users (
+    id  SERIAL PRIMARY KEY ,
+    username VARCHAR(255) NOT NULL UNIQUE,
+    avatarFileName VARCHAR(255),
+    name VARCHAR(255),
+    familyName VARCHAR(255),
+    surname VARCHAR(255),
+    password VARCHAR(255),
+    email VARCHAR(255) UNIQUE,
+    phone_number VARCHAR(255),
+    role VARCHAR(255),
+    age INT CHECK (age >= 0)
+);
+
 CREATE TABLE event (
     id SERIAL PRIMARY KEY,
     status BOOLEAN NOT NULL,
@@ -29,18 +43,4 @@ CREATE TABLE ticket (
     ownerTicket_id INT,
     FOREIGN KEY (price_id) REFERENCES Price(id) ON DELETE CASCADE,
     FOREIGN KEY (ownerTicket_id) REFERENCES users(id) ON DELETE SET NULL
-);
-
-CREATE TABLE users (
-    id SERIAL PRIMARY KEY,
-    username VARCHAR(255) UNIQUE NOT NULL,
-    avatarFileName VARCHAR(255),
-    name VARCHAR(255),
-    familyName VARCHAR(255),
-    surname VARCHAR(255),
-    password VARCHAR(255),
-    email VARCHAR(255) UNIQUE NOT NULL,
-    phone_number VARCHAR(255),
-    role VARCHAR(255),
-    age INT CHECK (age >= 0)
 );

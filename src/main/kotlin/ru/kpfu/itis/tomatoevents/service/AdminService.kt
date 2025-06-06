@@ -9,11 +9,13 @@ import ru.kpfu.itis.tomatoevents.entity.BankCard
 import ru.kpfu.itis.tomatoevents.entity.Hall
 import ru.kpfu.itis.tomatoevents.entity.Role
 import ru.kpfu.itis.tomatoevents.entity.User
+import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
+import ru.kpfu.itis.tomatoevents.repository.UserRepository
 
 @Service
-@RequiredArgsConstructor
 class AdminService(
     private val passwordEncoder: PasswordEncoder,
+    private val userRepository: UserRepository,
     private val userDetailsService: UserDetailsServiceImpl,
     private val hallsService: HallService,
     private val bankService: BankService
@@ -22,26 +24,14 @@ class AdminService(
     @PostConstruct
     @Transactional
     fun postConstructAdmin() {
-        if (userDetailsService.findByUsername("admin") == null) {
-            User().apply {
-                userName = "admin"
-                password = passwordEncoder.encode("admin")
-                role = Role.ADMIN
-                userDetailsService.save(this)
-            }
+        if (!userRepository.existsByUserName("admin")){
+            createAdminUser().run { userDetailsService.save(this) }
         }
 
+
         if (hallsService.findAll().isEmpty()) {
-            Hall(name = "Большой зал")
-                .apply {
-                    countSeats = 1060
-                    hallsService.save(this)
-                }
-            Hall(name = "Малый зал")
-                .apply {
-                    countSeats = 390
-                    hallsService.save(this)
-                }
+            Hall(name = "Большой зал", countSeats = 1060).run {  hallsService.save(this) }
+            Hall(name = "Малый зал", countSeats = 390).run {   hallsService.save(this) }
         }
 
         if (bankService.findAll().isEmpty()) {
@@ -52,20 +42,31 @@ class AdminService(
                 cvc = "123",
                 duration = "11/11",
                 balance = Int.MAX_VALUE
-            ).also { bankService.save(it) }
+            ).run { bankService.save(this) }
         }
     }
 
     @PostConstruct
     @Transactional
     fun postConstructVIP() {
-        if (userDetailsService.findByUsername("vip") == null) {
-            User().apply {
-                userName = "vip"
-                password = passwordEncoder.encode("vip")
-                role = Role.VIP
-                userDetailsService.save(this)
-            }
+        if (!userRepository.existsByUserName("vip")) {
+            createVipUser().run { userDetailsService.save(this) }
         }
+    }
+    private fun createAdminUser(): User {
+        return User(
+            userName = "admin",
+            email = "admin@example.com",
+            password = passwordEncoder.encode("admin"),
+            role = Role.ADMIN
+        )
+    }
+    private fun createVipUser(): User {
+        return User(
+            userName = "vip",
+            email = "vip@example.com",
+            password = passwordEncoder.encode("vip"),
+            role = Role.ADMIN
+        )
     }
 }

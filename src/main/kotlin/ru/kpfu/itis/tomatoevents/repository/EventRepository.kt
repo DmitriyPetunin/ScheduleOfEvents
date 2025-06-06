@@ -10,8 +10,6 @@ import java.util.Date
 @Repository
 interface EventRepository: JpaRepository<Event, Long> {
 
-    fun findEventById(id:Long):Event
-
     fun findAllByNameStartingWith(name:String):List<Event>
 
     fun findAllByCategoryIsStartingWith(category:String):List<Event>

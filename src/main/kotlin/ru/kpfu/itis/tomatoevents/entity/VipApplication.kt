@@ -10,7 +10,7 @@ class VipApplication(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Int = 0,
+    val id: Int = 0,
 
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id")

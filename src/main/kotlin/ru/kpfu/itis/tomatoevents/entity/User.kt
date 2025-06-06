@@ -4,56 +4,51 @@ import jakarta.persistence.*
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotEmpty
-import lombok.Data
-import lombok.NoArgsConstructor
-import java.util.*
+import ru.kpfu.itis.tomatoevents.util.DatabaseTables
 
 @Entity
-@Table(name = "users")
-class User(
+@Table(name = DatabaseTables.USERS)
+data class User(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    var id: Long = 0,
+    val id: Long = 0,
 
-    @NotEmpty
-    @Column(name = "username", unique = true)
-    var userName: String? = "",
+    @NotEmpty(message = "Имя пользователя не может быть пустым")
+    @Column(name = "username", unique = true, nullable = false)
+    var userName: String,
+
+    @Email
+    @Column(name = "email", unique = true, nullable = false)
+    var email: String,
+
+    @Column(name = "password", nullable = false)
+    var password: String,
+
+    @Column(name = "firstName")
+    var firstName: String? = null,
+
+    @Column(name = "lastName")
+    var lastName: String? = null,
 
     @Column(name = "avatarFileName")
     var avatarFileName: String? = null,
 
-    @Column(name = "firstName")
-    var firstName: String? = "",
-
-    @Column(name = "lastName")
-    var lastName: String? = "",
-
-    @Column(name = "surName")
-    var surName: String? = null,
-
-    @Column(name = "password")
-    var password: String = "",
-
-    @Email
-    @Column(name = "email", unique = true)
-    var email: String? = null,
-
     @Column(name = "phone_number")
     var phoneNumber: String? = null,
 
-    @Column(name = "role")
+    @Column(name = "role", nullable = false)
     @Enumerated(EnumType.STRING)
     var role: Role = Role.USER,
 
     @Min(value = 0)
     @Column(name = "age")
-    var age: Int = 0,
+    var age: Int? = null,
 
     @OneToMany(mappedBy = "owner", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var events: MutableList<Event> = mutableListOf(),
+    val events: MutableList<Event> = mutableListOf(),
 
     @OneToMany(mappedBy = "ownerTicket", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var tickets: MutableList<Ticket> = mutableListOf(),
+    val tickets: MutableList<Ticket> = mutableListOf(),
 )

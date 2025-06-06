@@ -41,22 +41,18 @@
             <div class="avatar-username">
                 <img th:src="@{'/profileViewStatic/images/user_pic.jpg'}" alt="Картинка" class="image">
                 <div class="username-field">
-                    <p class="username-text" th:text="${'@' + user.getUsername()}"/>
+                    <p class="username-text" th:text="${'@' + user.userName}"/>
                 </div>
             </div>
 
             <div class="text-container">
                 <div class="text-field">
-                    <p th:class="${user.getFamilyName()} ? 'area-for-lastName-text' : 'area-for-default-lastName-name-text'"
-                       th:text="${user.getFamilyName()} ? ${user.getFamilyName()} : 'Фамилия не указана'"/>
+                    <p th:class="${user.lastName} ? 'area-for-lastName-text' : 'area-for-default-lastName-name-text'"
+                       th:text="${user.lastName} ? ${user.lastName} : 'Фамилия не указана'"/>
                 </div>
                 <div class="text-field">
-                    <p th:class="${user.getName} ? 'area-for-name-text' : 'area-for-default-name-text'"
-                       th:text="${user.getName} ? ${user.getName} : 'Имя не указано'"/>
-                </div>
-                <div class="text-field">
-                    <p th:class="${user.getSurname()} ? 'area-for-secondLastName-text' : 'area-for-default-secondLastName-text'"
-                       th:text="${user.getSurname()} ? ${user.getSurname()} : 'Отчество не указано'"/>
+                    <p th:class="${user.firstName} ? 'area-for-name-text' : 'area-for-default-name-text'"
+                       th:text="${user.firstName} ? ${user.firstName} : 'Имя не указано'"/>
                 </div>
                 <div class="text-field">
                     <p th:class="${user.getEmail()} ? 'area-for-mail-text' : 'area-for-default-mail-text'"

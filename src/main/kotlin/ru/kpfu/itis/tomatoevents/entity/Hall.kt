@@ -3,22 +3,23 @@ package ru.kpfu.itis.tomatoevents.entity
 
 
 import jakarta.persistence.*
+import ru.kpfu.itis.tomatoevents.util.DatabaseTables
 import java.util.*
 
 @Entity
-@Table(name = "Hall")
+@Table(name = DatabaseTables.HALL)
 class Hall(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    var id: Int = 0,
+    val id: Int = 0,
 
     @Column(name = "name")
-    var name: String? = null,
+    val name: String,
 
     @Column(name = "count_seats")
-    var countSeats: Int? = null,
+    var countSeats: Int,
 
     @OneToMany(mappedBy = "hall", cascade = [CascadeType.ALL], orphanRemoval = true)
     var events: MutableList<Event> = mutableListOf()

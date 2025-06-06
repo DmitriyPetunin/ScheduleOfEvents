@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.kpfu.itis.tomatoevents.entity.Hall
 import ru.kpfu.itis.tomatoevents.repository.HallRepository
+import ru.kpfu.itis.tomatoevents.exception.HallNotFoundException
 
 
 @Service
@@ -12,6 +13,12 @@ class HallService(
 ) {
 
     fun findAll():List<Hall> = hallRepository.findAll()
+
+    fun findById(id:Int):Hall{
+        return hallRepository.findById(id).orElseThrow{
+            HallNotFoundException(message = "Hall not found with id: $id")
+        }
+    }
 
     @Transactional
     fun save(hall:Hall){

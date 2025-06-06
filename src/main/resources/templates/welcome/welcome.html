@@ -8,6 +8,8 @@
     <link rel="icon" href="/branding/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="/welcomeStatic/welcome.css"/>
 </head>
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
 <header th:insert="~{base/base::baseheader}">
 </header>
 <body>
@@ -98,8 +100,20 @@
         </div>
     </div>
 </section>
+<div id="chat-container" class="chat-container">
+    <div class="chat-header">
+        <span>Чат поддержки</span>
+        <button id="chat-close" class="chat-close-btn">&times;</button>
+    </div>
+    <div id="message-area" class="message-area"></div>
+    <div class="chat-input">
+        <input type="text" id="message-input" placeholder="Введите сообщение..." class="chat-input-field">
+        <button id="send-button" class="chat-send-btn">Отправить</button>
+    </div>
+</div>
 <script src="https://unpkg.com/scrollreveal"></script>
 <script src="/welcomeStatic/welcome.js"></script>
+<script src="/baseStatic/chat.js"></script>
 </body>
 <footer th:insert="~{base/base::basefooter}"></footer>
 </html>

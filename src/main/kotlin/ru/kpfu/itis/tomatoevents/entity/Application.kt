@@ -4,20 +4,20 @@ import jakarta.persistence.*
 
 
 @Entity
-class Application(
+data class Application(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id:Int = 0,
+    val id:Int = 0,
 
     @ManyToOne
-    @JoinColumn(name = "user_id", referencedColumnName = "id")
-    var applicantName:User = User(),
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    var applicant:User,
 
     @Column(name = "is_approved")
     var isApproved:Boolean = false,
 
     @OneToOne
-    @JoinColumn(name = "event_id", referencedColumnName = "id")
-    var event:Event = Event()
+    @JoinColumn(name = "event_id", referencedColumnName = "id", nullable = false)
+    var event:Event
 )

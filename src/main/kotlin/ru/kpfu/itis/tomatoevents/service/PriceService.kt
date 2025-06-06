@@ -12,10 +12,7 @@ import ru.kpfu.itis.tomatoevents.repository.PriceRepository
 class PriceService(
     private val priceRepository: PriceRepository
 ) {
-
-    fun findOne(id:Int): Price? {
-        return priceRepository.findByIdOrNull(id)
-    }
+    fun findAllByIds(ids:List<Int>) = priceRepository.findAllByIds(ids)
 
 
     @Transactional

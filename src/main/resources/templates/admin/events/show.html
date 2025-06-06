@@ -24,12 +24,11 @@
                 <div class="card-body">
                     <h5 class="card-title" th:text="${event.getName()}">Заголовок меропрития</h5>
                     <h6 class="card-subtitle mb-2" th:text="${event.getDescription()}">вид мероприятия</h6>
-                    <!--<p class="card-text">Небольшой пример текста, который должен основываться на названии карточки и составлять основную часть содержимого карты.</p>-->
                     <p class="icon-with-date">
                         <i class="bi bi-calendar4-week"></i>
-                        <span th:text="${#dates.format(event.getDate(), 'dd-MM-yyyy')}"></span>
+                        <span th:text="${formatDate(event.date)}"></span>
                         <i class="bi bi-clock"></i>
-                        <span th:text="${#dates.format(event.getDate(), 'HH:mm')}"></span>
+                        <span th:text="${#dates.format(event.date, 'HH:mm')}"></span>
                     </p>
                     <a class="text-decoration-none" >КУПИТЬ БИЛЕТЫ</a>
                 </div>

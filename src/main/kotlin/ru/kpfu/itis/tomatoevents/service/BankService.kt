@@ -11,13 +11,12 @@ class BankService(
     private val bankRepository: BankRepository
 ) {
 
-    fun findByCardNumber(cardNumber: String): BankCard? =
-        bankRepository.findBankCardByCardNumber(cardNumber)
+    fun findByCardNumber(cardNumber: String) = bankRepository.findBankCardByCardNumber(cardNumber)
 
     @Transactional
     fun pay(cardNum: String, price: Int) {
         val bankCard = findByCardNumber(cardNum)
-        bankCard?.balance = bankCard?.balance?.minus(price) ?: 0
+        bankCard.balance = bankCard.balance.minus(price)
     }
 
     fun findAll(): List<BankCard> = bankRepository.findAll()

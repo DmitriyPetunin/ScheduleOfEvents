@@ -42,7 +42,7 @@ class VipClientApplicationService(
         vipClientApplicationRepository.save(application)
     }
 
-    fun findAll(): List<VipApplication> = vipClientApplicationRepository.findAll().toList()
+    fun findAll(): List<VipApplication> = vipClientApplicationRepository.findAll()
 
     fun findByOwnerId(id: Long): VipApplication? = vipClientApplicationRepository.findByApplicantName_Id(id)
 }

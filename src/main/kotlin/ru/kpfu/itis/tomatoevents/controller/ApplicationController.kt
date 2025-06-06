@@ -1,18 +1,22 @@
 package ru.kpfu.itis.tomatoevents.controller
 
 
-import lombok.RequiredArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
+import jakarta.validation.Valid
+import org.slf4j.LoggerFactory
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.kpfu.itis.tomatoevents.dto.EventDto
 import ru.kpfu.itis.tomatoevents.entity.Application
 import ru.kpfu.itis.tomatoevents.entity.Event
 import ru.kpfu.itis.tomatoevents.entity.Price
 import ru.kpfu.itis.tomatoevents.service.*
+import ru.kpfu.itis.tomatoevents.exception.HallNotFoundException
+import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -22,7 +26,6 @@ import java.util.Date;
 
 @Controller
 @PreAuthorize("hasAnyAuthority('VIP', 'ADMIN')")
-@RequiredArgsConstructor
 class ApplicationController(
     private val applicationService: ApplicationService,
     private val eventsService: EventService,
@@ -31,49 +34,67 @@ class ApplicationController(
     private val priceService: PriceService
 ) {
 
+    private val logger = LoggerFactory.getLogger(this::class.java)
+
     @GetMapping("/create-event")
     fun submitForm(model: Model): String {
-        model.addAttribute("event", Event())
+        model.addAttribute("event", EventDto())
         model.addAttribute("halls", hallsService.findAll())
         return "admin/submit"
     }
 
     @PatchMapping("/submission")
     fun handleEventSubmission(
-        @ModelAttribute("event") event: Event,
-        @RequestParam("eventDate") @DateTimeFormat(pattern = "yyyy-MM-dd") eventDate: LocalDate,
-        @RequestParam("eventTime") @DateTimeFormat(pattern = "HH:mm") eventTime: LocalTime,
-        @RequestParam("price1") price1: Int,
-        @RequestParam("price2") price2: Int,
-        @RequestParam("price3") price3: Int,
-        @RequestParam("price4") price4: Int,
-        @RequestParam("price5") price5: Int
+        @ModelAttribute("event") @Valid eventDto: EventDto,
+        bindingResult: BindingResult,
+        redirectAttributes: RedirectAttributes,
+        model: Model
     ): String {
-        event.date = Date.from(
-            eventDate.atTime(eventTime)
-                .atZone(ZoneId.systemDefault())
-                .toInstant()
-        )
 
-        event.status = false
-
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails
-        val user = userDetailsService.findByUsername(userDetails.username)!!
-
-        val application = Application(applicantName = user, event = event).apply {
-            isApproved = false
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("halls", hallsService.findAll())
+            return "admin/submit"
         }
+        return try {
+            val authentication = SecurityContextHolder.getContext().authentication
 
-        event.owner = user
-        eventsService.save(event)
+            val user = userDetailsService.findByUsername(authentication.name)
+            val hall = hallsService.findById(eventDto.hallId)
 
-        listOf(price1, price2, price3, price4, price5).forEach { priceValue ->
-            priceService.save(Price(price = priceValue, ownerEvent = event))
+            val event = Event(
+                name = eventDto.name,
+                description = eventDto.description,
+                category = eventDto.category,
+                age = eventDto.age,
+                date = convertToDate(eventDto.eventDate, eventDto.eventTime),
+                duration = eventDto.duration,
+                owner = user,
+                hall = hall,
+            )
+
+            val savedEvent = eventsService.save(event)
+
+            eventDto.prices.forEach { priceValue ->
+                priceService.save(Price(price = priceValue, ownerEvent = savedEvent))
+            }
+
+            applicationService.save(
+                Application(
+                    applicant = user,
+                    event = savedEvent,
+                )
+            )
+            "redirect:/successful-submission"
+        }catch (e: UserNotFoundException) {
+            redirectAttributes.addFlashAttribute("error", "User not found: ${e.message}")
+            "redirect:/admin/submit"
+        } catch (e: HallNotFoundException){
+            redirectAttributes.addFlashAttribute("error", "Hall not found: ${e.message}")
+            "redirect:/admin/submit"
+        } catch (e:Exception){
+            redirectAttributes.addFlashAttribute("error", "Submission failed")
+            "redirect:/admin/submit"
         }
-
-        applicationService.save(application)
-        return "redirect:/successful-submission"
     }
 
     @GetMapping("/successful-submission")
@@ -81,10 +102,18 @@ class ApplicationController(
 
     @GetMapping("/successfully")
     fun creatingEvent(model: Model): String {
-        model.addAttribute("event", Event())
+        model.addAttribute("event",EventDto())
         return "admin/create-event"
     }
 
     @PostMapping("/create-event")
     fun createEvent(event: Event): String = "redirect:/unsuccessfully"
+
+    private fun convertToDate(date: LocalDate, time: LocalTime): Date {
+        return Date.from(
+            date.atTime(time)
+                .atZone(ZoneId.systemDefault())
+                .toInstant()
+        )
+    }
 }

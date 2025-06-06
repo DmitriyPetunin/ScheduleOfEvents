@@ -2,23 +2,24 @@ package ru.kpfu.itis.tomatoevents.entity
 
 
 import jakarta.persistence.*
+import ru.kpfu.itis.tomatoevents.util.DatabaseTables
 
 @Entity
-@Table(name = "Price")
+@Table(name = DatabaseTables.PRICE)
 class Price(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    var id: Int = 0,
+    val id: Int = 0,
 
     @Column(name = "price")
-    var price: Int? = null,
+    var price: Int,
 
     @ManyToOne
     @JoinColumn(name = "event_id", referencedColumnName = "id")
-    var ownerEvent: Event? = null,
+    var ownerEvent: Event,
 
     @OneToMany(mappedBy = "price", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var tickets: MutableList<Ticket>,
+    var tickets: MutableList<Ticket> = mutableListOf(),
 )

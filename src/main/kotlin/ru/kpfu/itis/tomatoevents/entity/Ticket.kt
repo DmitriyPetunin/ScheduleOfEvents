@@ -1,10 +1,11 @@
 package ru.kpfu.itis.tomatoevents.entity
 
 import jakarta.persistence.*
+import ru.kpfu.itis.tomatoevents.util.DatabaseTables
 
 
 @Entity
-@Table(name = "ticket")
+@Table(name = DatabaseTables.TICKET)
 class Ticket (
     @Id
     @Column(name = "id")
@@ -12,10 +13,10 @@ class Ticket (
     val id: Int = 0,
 
     @Column(name = "col")
-    var col: String? = null,
+    var col: String,
 
     @Column(name = "row")
-    var row: String? = null,
+    var row: String,
 
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id")

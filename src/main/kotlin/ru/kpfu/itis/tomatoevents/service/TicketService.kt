@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.kpfu.itis.tomatoevents.entity.Ticket
 import ru.kpfu.itis.tomatoevents.repository.TicketRepository
+import ru.kpfu.itis.tomatoevents.exception.TicketNotFoundException
 
 
 @Service
@@ -12,7 +13,9 @@ class TicketService(
     private val ticketRepository: TicketRepository
 ) {
 
-    fun findOne(id: Int): Ticket? = ticketRepository.findById(id).orElse(null)
+    fun findById(id: Int): Ticket? = ticketRepository.findById(id).orElseThrow{
+        TicketNotFoundException(message = "")
+    }
 
     @Transactional
     fun save(ticket: Ticket) = ticketRepository.save(ticket)

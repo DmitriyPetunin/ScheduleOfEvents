@@ -11,7 +11,6 @@ import java.util.Collections
 
 
 @Getter
-@RequiredArgsConstructor
 class UserDetailsImpl(
     private val user: User
 ): UserDetails {

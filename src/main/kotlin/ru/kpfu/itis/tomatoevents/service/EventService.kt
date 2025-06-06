@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.kpfu.itis.tomatoevents.entity.Event
 import ru.kpfu.itis.tomatoevents.repository.EventRepository
+import ru.kpfu.itis.tomatoevents.exception.EventNotFoundException
 import java.util.*
 
 
@@ -12,13 +13,15 @@ class EventService(
     private val eventRepository: EventRepository
 ) {
 
-    fun findOne(id:Long) = eventRepository.findEventById(id)
-
+    fun findById(id:Long):Event {
+        return eventRepository.findById(id).orElseThrow{
+            EventNotFoundException("Event not found with id: $id")
+        }
+    }
 
     @Transactional
-    fun save(event: Event){
-        eventRepository.save(event)
-    }
+    fun save(event: Event) = eventRepository.save(event)
+
 
     fun findAll():List<Event> = eventRepository.findAll()
 
@@ -34,8 +37,8 @@ class EventService(
         return eventRepository.findAllByNameStartingWithOrCategoryStartingWith(name,name)
     }
     @Transactional
-    fun updateEvent(id:Long,eventUpdate:Event){
-        eventUpdate.id = id
-        eventRepository.save(eventUpdate)
+    fun updateEvent(eventUpdate:Event):Event {
+        val event = eventRepository.save(eventUpdate)
+        return event
     }
 }

@@ -7,9 +7,11 @@ import ru.kpfu.itis.tomatoevents.entity.User
 import java.util.Optional
 
 @Repository
-interface UserRepository: CrudRepository<User,Long>{
+interface UserRepository: JpaRepository<User,Long>{
+    fun existsByUserName(username: String): Boolean
 
     fun findByUserName(name:String): User?
+    fun findUserByEmail(email:String): User?
 
     fun findUserById(id:Long): User?
 }

@@ -1,19 +1,31 @@
 package ru.kpfu.itis.tomatoevents.controller
 
+import jakarta.validation.Valid
 import lombok.RequiredArgsConstructor;
+import org.slf4j.LoggerFactory
+import org.springframework.data.domain.Pageable
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.kpfu.itis.tomatoevents.dto.EventUpdateDto
 import ru.kpfu.itis.tomatoevents.entity.Event
 import ru.kpfu.itis.tomatoevents.service.ApplicationService
 import ru.kpfu.itis.tomatoevents.service.EventService
 import ru.kpfu.itis.tomatoevents.service.HallService
 import ru.kpfu.itis.tomatoevents.service.VipClientApplicationService
+import ru.kpfu.itis.tomatoevents.util.atTimeToDate
+import ru.kpfu.itis.tomatoevents.util.convertListToPage
+import ru.kpfu.itis.tomatoevents.exception.HallNotFoundException
+import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
+import ru.kpfu.itis.tomatoevents.util.format
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -21,26 +33,30 @@ import java.util.*
 
 
 @Controller
-@RequiredArgsConstructor
 @PreAuthorize("hasAuthority('ADMIN')")
 @RequestMapping("/admin/events")
 class AdminController(
     private val applicationService: ApplicationService,
     private val vipClientApplicationService: VipClientApplicationService,
     private val eventsService: EventService,
-    private val hallsService: HallService
+    private val hallService: HallService
 ) {
 
+    private val logger = LoggerFactory.getLogger(this::class.java)
+
     @GetMapping
-    fun events(model: Model, @RequestParam(required = false) choice: String?): String {
-        when (choice) {
-            "past" -> {
-                println(eventsService.findEventByDateBefore().size)
-                model.addAttribute("events", eventsService.findEventByDateBefore())
-            }
-            "current" -> model.addAttribute("events", eventsService.findEventByDateAfter())
-            else -> model.addAttribute("events", eventsService.findEventByDateAfter())
+    fun events(
+        @RequestParam(required = false)
+        choice: String?,
+        pageable: Pageable,
+        model:Model
+    ): String {
+        val events = when (choice) {
+            "past" -> { eventsService.findEventByDateBefore() }
+            else ->  eventsService.findEventByDateAfter()
         }
+        val page = convertListToPage(events, pageable)
+        model.addAttribute("eventsPage", page)
         return "admin/events/events"
     }
 
@@ -52,7 +68,6 @@ class AdminController(
 
     @GetMapping("/vip-application")
     fun showVipApplication(model: Model): String {
-        println("ds")
         model.addAttribute("applications", vipClientApplicationService.findAll())
         return "admin/vip-application"
     }
@@ -76,37 +91,65 @@ class AdminController(
 
     @GetMapping("/{id}/edit")
     fun edit(@PathVariable id: Long, model: Model): String {
-        val event = eventsService.findOne(id)
-        println(event.hall.name)
+        val event = eventsService.findById(id)
         model.addAttribute("event", event)
-        model.addAttribute("halls", hallsService.findAll())
+        model.addAttribute("halls", hallService.findAll())
         return "admin/events/edit"
     }
 
     @GetMapping("/{id}")
     fun show(@PathVariable id: Long, model: Model): String {
-        model.addAttribute("event", eventsService.findOne(id))
+        model.addAttribute("event", eventsService.findById(id))
+        model.addAttribute("formatDate", {date:Date ->
+            date.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime()
+                .format()
+        })
         return "admin/events/show"
     }
 
     @PatchMapping("/{id}")
     fun update(
         @PathVariable id: Long,
-        @ModelAttribute("event") updatedEvent: Event,
-        @RequestParam("eventDate") @DateTimeFormat(pattern = "yyyy-MM-dd") eventDate: LocalDate,
-        @RequestParam("eventTime") @DateTimeFormat(pattern = "HH:mm") eventTime: LocalTime
+        @Valid @ModelAttribute("event") eventUpdateDto: EventUpdateDto,
+        bindingResult: BindingResult,
+        model: Model,
+        redirectAttributes: RedirectAttributes
     ): String {
-        updatedEvent.date = Date.from(
-            eventDate.atTime(eventTime)
-                .atZone(ZoneId.systemDefault())
-                .toInstant()
-        )
-        updatedEvent.owner = eventsService.findOne(id).owner
-        eventsService.updateEvent(id, updatedEvent)
-        return if (updatedEvent.date.after(Date())) {
-            "redirect:/admin/events?choice=current"
-        } else {
-            "redirect:/admin/events?choice=past"
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("halls", hallService.findAll())
+            return "admin/events/edit"
+        }
+
+        return try {
+            val existingEvent = eventsService.findById(id)
+            val hall = hallService.findById(eventUpdateDto.hallId)
+
+            val updatedEvent = existingEvent.copy(
+                name = eventUpdateDto.name,
+                hall = hall,
+                description = eventUpdateDto.description,
+                duration = eventUpdateDto.duration,
+                date = eventUpdateDto.eventDate.atTimeToDate(eventUpdateDto.eventTime),
+                owner = existingEvent.owner
+            )
+
+            val event = eventsService.updateEvent(updatedEvent)
+
+            // Определяем редирект в зависимости от даты события
+            val redirectChoice = if (event.date.after(Date())) "current" else "past"
+            "redirect:/admin/events?choice=$redirectChoice"
+
+        } catch (e: UserNotFoundException) {
+            redirectAttributes.addFlashAttribute("error", "Owner not found: ${e.message}")
+            "redirect:/admin/events"
+        } catch (e: HallNotFoundException) {
+            redirectAttributes.addFlashAttribute("error", "Hall not found: ${e.message}")
+            "redirect:/admin/events/edit/$id"
+        } catch (e: Exception) {
+            redirectAttributes.addFlashAttribute("error", "Update failed: ${e.message}")
+            "redirect:/admin/events/edit/$id"
         }
     }
 

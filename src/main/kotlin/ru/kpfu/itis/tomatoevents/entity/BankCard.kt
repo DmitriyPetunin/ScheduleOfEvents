@@ -1,11 +1,11 @@
 package ru.kpfu.itis.tomatoevents.entity
 
 import jakarta.persistence.*
-
+import ru.kpfu.itis.tomatoevents.util.DatabaseTables
 
 
 @Entity
-@Table(name = "bank_card")
+@Table(name = DatabaseTables.BANK_CARD)
 class BankCard(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,9 +29,4 @@ class BankCard(
 
     @Column(name = "balance")
     var balance: Int = 0
-) {
-
-    override fun toString(): String {
-        return "BankCard(cardNumber='$cardNumber', cvc='$cvc', duration='$duration', balance=$balance)"
-    }
-}
+)

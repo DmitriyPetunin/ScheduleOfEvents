@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service
 import ru.kpfu.itis.tomatoevents.entity.User
 import ru.kpfu.itis.tomatoevents.repository.UserRepository
 import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
+import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
 
 
 @Service
@@ -25,13 +26,14 @@ class UserDetailsServiceImpl(
 
     fun findById(id: Long): User? = userRepository.findById(id).orElse(null)
 
-    fun findAll(): List<User> = userRepository.findAll().toList()
+    fun findAll(): List<User> = userRepository.findAll()
 
     @Transactional
     fun save(person: User) = userRepository.save(person)
 
-    fun findByUsername(username: String): User? = userRepository.findByUserName(username)
 
-    @Transactional
-    fun delete(id: Long) = userRepository.deleteById(id)
+    fun findByUsername(username: String): User {
+        return userRepository.findByUserName(username)
+            ?: throw UserNotFoundException("User not found with username: $username")
+    }
 }
