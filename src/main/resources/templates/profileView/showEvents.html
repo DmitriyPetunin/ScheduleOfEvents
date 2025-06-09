@@ -11,18 +11,22 @@
     <link rel="stylesheet" type="text/css" href="/profileViewStatic/css/showEvents.css"/>
 
     <div class="events">
-        <button class="return-on-profile-button" onclick="window.history.back()" type="button">
+        <a th:href="@{/user}" class="return-on-profile-button">
             <i class="bi bi-arrow-return-right"></i>
-            <span class="return-text">
-                Вернуться в личный кабинет
-            </span>
-        </button>
-        <h1 class="name">Tickets</h1>
-        <ul class="event" th:each="ticket : ${user.getTickets()}">
-            <div class="list-element">
+            <span class="return-text">Вернуться в личный кабинет</span>
+        </a>
+
+        <h1 class="name">Мои билеты</h1>
+
+        <div th:if="${#lists.isEmpty(user.tickets)}" class="no-tickets">
+            У вас пока нет билетов
+        </div>
+
+        <ul class="event" th:each="ticket : ${user.tickets}">
+            <li class="list-element">
                 <ul class="event-bar">
                     <li class="name-event-info">
-                        <span class="name-concert" th:text="${ticket.getEvent().getName()}">
+                        <span class="name-concert" th:text="${ticket.event.name}">
                         </span>
                     </li>
                     <li class="name-place-info">
@@ -32,7 +36,7 @@
                     </li>
                     <li class="date-info">
                         <i class="bi bi-calendar3"></i>
-                        <span class="date" th:text="${ticket.getEvent().getDate().toLocaleString()}">
+                        <span class="date" th:text="${#temporals.format(ticket.event.date, 'dd.MM.yyyy HH:mm')}">
                         </span>
                     </li>
                     <li class="seat-place-info">
@@ -42,7 +46,7 @@
                     </li>
                     <li class="price-info">
                         <i class="bi bi-tag-fill"></i>
-                        <span class="price" th:text="${ticket.getPrice().getPrice()}">
+                        <span class="price" th:text="${ticket.price.price + ' ₽'}">
                         </span>
                     </li>
                 </ul>
@@ -51,9 +55,10 @@
                         ссылка на мероприятие
                     </button>
                 </form>
-            </div>
+            </li>
         </ul>
     </div>
 </main>
+<footer th:insert="~{base/base::basefooter}"></footer>
 </body>
 </html>

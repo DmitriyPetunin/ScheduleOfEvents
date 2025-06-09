@@ -118,7 +118,7 @@
             <div class="col-md-3">
                 <label for="hall" class="form-label">Зал</label>
                 <select th:field="*{hallId}" class="form-select" id="hall" required>
-                    <option value="">Выберите зал</option>
+<!--                    <option value="">Выберите зал</option>-->
                     <option th:each="hall : ${halls}"
                             th:value="${hall.id}"
                             th:text="${hall.name}"></option>

@@ -8,7 +8,7 @@ data class Application(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id:Int = 0,
+    val id:Long = 0,
 
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)

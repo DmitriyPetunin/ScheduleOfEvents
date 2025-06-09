@@ -11,7 +11,7 @@ class Price(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    val id: Int = 0,
+    val id: Long = 0,
 
     @Column(name = "price")
     var price: Int,

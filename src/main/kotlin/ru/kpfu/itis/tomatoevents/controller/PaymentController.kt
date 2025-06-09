@@ -15,6 +15,7 @@ import ru.kpfu.itis.tomatoevents.entity.*
 import ru.kpfu.itis.tomatoevents.service.*
 import ru.kpfu.itis.tomatoevents.exception.EventNotFoundException
 import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
+import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -25,7 +26,7 @@ import java.util.*
 @RequestMapping("/payment")
 class PaymentController(
     private val bankService: BankService,
-    private val userDetailsService: UserDetailsServiceImpl,
+    private val userService: UserService,
     private val ticketService: TicketService,
     private val mailService: MailService,
     private val eventsService: EventService,
@@ -75,9 +76,9 @@ class PaymentController(
     ): String {
         return try {
             val authentication = SecurityContextHolder.getContext().authentication
-            val user = (authentication.principal as UserDetails).let {
-                userDetailsService.findByUsername(it.username)
-            }
+            val userDetails = authentication.principal as UserDetailsImpl
+            val user = userService.findById(userDetails.user.id)
+
 
             // 1. Валидация карты
             validateBankCard(bankCard, eventId, price, user.id)?.let { return it }
@@ -103,12 +104,9 @@ class PaymentController(
             sendConfirmationEmail(user, event, tickets, price)
 
             // 8. Сохранение изменений
-            userDetailsService.save(user)
+            userService.save(user)
             eventsService.save(event)
             "redirect:/payment/successful-payment"
-        } catch (e: UserNotFoundException) {
-            redirectAttributes.addFlashAttribute("error", "User not found")
-            "redirect:/login"
         } catch (e: EventNotFoundException) {
             redirectAttributes.addFlashAttribute("error", "Event not found")
             "redirect:/payment?e=$eventId&seats=$seats"
@@ -168,7 +166,7 @@ class PaymentController(
         return seats.split(",")
             .mapNotNull { seat ->
                 val (seatInfo, priceIdStr) = seat.split(":")
-                val priceId = priceIdStr.toInt()
+                val priceId = priceIdStr.toLong()
 
                 pricesById[priceId]?.let { price ->
                     val (row, col) = seatInfo.split(" ")

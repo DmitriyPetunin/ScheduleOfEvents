@@ -9,4 +9,4 @@ import java.util.*
 
 
 @Repository
-interface HallRepository: JpaRepository<Hall, Int>
+interface HallRepository: JpaRepository<Hall, Long>

@@ -7,33 +7,31 @@ import org.springframework.transaction.annotation.Transactional
 import ru.kpfu.itis.tomatoevents.entity.Role
 import ru.kpfu.itis.tomatoevents.entity.VipApplication
 import ru.kpfu.itis.tomatoevents.repository.VipClientApplicationRepository
+import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
 
 
 @Service
 class VipClientApplicationService(
-    private val userDetailsService: UserDetailsServiceImpl,
+   private val userService: UserService,
     private val vipClientApplicationRepository: VipClientApplicationRepository
 ) {
 
     @Transactional
-    fun approveApplication(applicationId: Int) {
-//        val application = vipClientApplicationRepository.findById(applicationId)
-//            .orElseThrow { RuntimeException("Application not found!") }
+    fun approveApplication(applicationId: Long) {
 
         val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails
-        val username = userDetails.username
-        val user = userDetailsService.findByUsername(username)
+        val userDetails = authentication.principal as UserDetailsImpl
+        val user = userService.findById(userDetails.user.id)
             .apply {
                 role = Role.VIP
             }
 
-        userDetailsService.save(user)
+        userService.save(user)
         vipClientApplicationRepository.deleteById(applicationId)
     }
 
     @Transactional
-    fun rejectApplication(applicationId: Int) {
+    fun rejectApplication(applicationId: Long) {
         vipClientApplicationRepository.deleteById(applicationId)
     }
 
@@ -44,5 +42,7 @@ class VipClientApplicationService(
 
     fun findAll(): List<VipApplication> = vipClientApplicationRepository.findAll()
 
-    fun findByOwnerId(id: Long): VipApplication? = vipClientApplicationRepository.findByApplicantName_Id(id)
+    fun findByOwnerId(id: Long): VipApplication{
+        return vipClientApplicationRepository.findByApplicantId(id)
+    }
 }

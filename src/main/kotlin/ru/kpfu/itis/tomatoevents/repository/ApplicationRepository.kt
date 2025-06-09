@@ -8,6 +8,6 @@ import java.util.*
 
 
 @Repository
-interface ApplicationRepository: JpaRepository<Application, Int> {
+interface ApplicationRepository: JpaRepository<Application, Long> {
 
 }

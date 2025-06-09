@@ -14,7 +14,7 @@ class HallService(
 
     fun findAll():List<Hall> = hallRepository.findAll()
 
-    fun findById(id:Int):Hall{
+    fun findById(id:Long):Hall{
         return hallRepository.findById(id).orElseThrow{
             HallNotFoundException(message = "Hall not found with id: $id")
         }

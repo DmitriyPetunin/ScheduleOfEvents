@@ -10,7 +10,7 @@ class Ticket (
     @Id
     @Column(name = "id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Int = 0,
+    val id: Long = 0,
 
     @Column(name = "col")
     var col: String,

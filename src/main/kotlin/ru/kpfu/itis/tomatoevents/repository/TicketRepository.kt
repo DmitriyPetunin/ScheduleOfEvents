@@ -7,7 +7,7 @@ import ru.kpfu.itis.tomatoevents.entity.Ticket
 
 
 @Repository
-interface TicketRepository: JpaRepository<Ticket, Int> {
+interface TicketRepository: JpaRepository<Ticket, Long> {
 
     fun findAllByEventId(id: Long):List<Ticket>
 

@@ -7,8 +7,8 @@ import org.springframework.ui.Model
 import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*
 import ru.kpfu.itis.tomatoevents.dto.UserRegistrationDto
-import ru.kpfu.itis.tomatoevents.service.RegistrationService
 import ru.kpfu.itis.tomatoevents.exception.UserAlreadyExistsException
+import ru.kpfu.itis.tomatoevents.service.UserService
 import ru.kpfu.itis.tomatoevents.util.UserValidator
 
 
@@ -16,7 +16,7 @@ import ru.kpfu.itis.tomatoevents.util.UserValidator
 @RequestMapping("/")
 class SecurityController(
     private val validator: UserValidator,
-    private val registrationService: RegistrationService
+    private val userService: UserService
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -57,7 +57,7 @@ class SecurityController(
         }
 
         return try {
-            registrationService.register(userDto)
+            userService.register(userDto)
             "redirect:/login?success"
         }catch (e: RuntimeException){
             when(e){

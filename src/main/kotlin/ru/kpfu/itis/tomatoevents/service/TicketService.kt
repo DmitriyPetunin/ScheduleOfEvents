@@ -13,7 +13,7 @@ class TicketService(
     private val ticketRepository: TicketRepository
 ) {
 
-    fun findById(id: Int): Ticket? = ticketRepository.findById(id).orElseThrow{
+    fun findById(id: Long): Ticket? = ticketRepository.findById(id).orElseThrow{
         TicketNotFoundException(message = "")
     }
 

@@ -16,8 +16,7 @@ class CustomErrorController:ErrorController {
 
     @RequestMapping("/error")
     fun errorPage(
-        @RequestParam(required = false)
-        message: String?,
+        @RequestParam(required = false) message: String?,
         model: Model
     ):String {
         model.addAttribute("errorMessage", message ?: "Произошла неизвестная ошибка")

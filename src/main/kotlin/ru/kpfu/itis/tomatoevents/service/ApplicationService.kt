@@ -15,7 +15,7 @@ class ApplicationService(
 ) {
 
     @Transactional
-    fun approveApplication(appId:Int){
+    fun approveApplication(appId:Long){
         val app: Application? = applicationRepository.findById(appId).orElseThrow{
                 ApplicationNotFoundException("Application not found!")
             }
@@ -29,7 +29,7 @@ class ApplicationService(
         applicationRepository.deleteById(appId)
     }
     @Transactional
-    fun rejectApplication(appId:Int){
+    fun rejectApplication(appId:Long){
         val app: Application? = applicationRepository.findById(appId).orElseThrow{
             ApplicationNotFoundException("Application not found!")
         }

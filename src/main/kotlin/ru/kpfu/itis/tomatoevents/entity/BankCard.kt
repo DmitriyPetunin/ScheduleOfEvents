@@ -10,7 +10,7 @@ class BankCard(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    var id: Int = 0,
+    var id: Long = 0,
 
     @Column(name = "card_number", unique = true)
     var cardNumber: String = "",

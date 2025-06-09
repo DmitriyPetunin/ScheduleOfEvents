@@ -73,14 +73,14 @@ class AdminController(
     }
 
     @PostMapping("/approve/{id}")
-    fun approve(@PathVariable id: Int, model: Model): String {
+    fun approve(@PathVariable id: Long, model: Model): String {
         applicationService.approveApplication(id)
         model.addAttribute("message", "Application with ID $id approved successfully!")
         return "redirect:/admin/events/application"
     }
 
     @PostMapping("/reject/{id}")
-    fun reject(@PathVariable id: Int, model: Model): String {
+    fun reject(@PathVariable id: Long, model: Model): String {
         applicationService.rejectApplication(id)
         model.addAttribute("message", "Application with ID $id rejected successfully!")
         return "redirect:/admin/events/application"
@@ -163,13 +163,13 @@ class AdminController(
     }
 
     @PostMapping("/approve-vip/{id}")
-    fun approveVip(@PathVariable id: Int, model: Model): String {
+    fun approveVip(@PathVariable id: Long, model: Model): String {
         vipClientApplicationService.approveApplication(id)
         return "redirect:/admin/events/vip-application"
     }
 
     @PostMapping("/reject-vip/{id}")
-    fun rejectVip(@PathVariable id: Int, model: Model): String {
+    fun rejectVip(@PathVariable id: Long, model: Model): String {
         vipClientApplicationService.rejectApplication(id)
         return "redirect:/admin/events/vip-application"
     }

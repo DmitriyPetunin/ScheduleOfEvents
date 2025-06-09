@@ -94,12 +94,12 @@
         <tbody>
         <tr th:each="app : ${applications}">
             <td th:text="${app.getId()}"></td>
-            <td th:text="${app.getApplicantName().getUsername()}"></td>
-            <td th:text="${app.getApplicantName().getEmail()}"></td>
-            <td th:text="${app.getApplicantName().getPhone_number()}"></td>
-            <td th:text="${app.getEvent().getName()}"></td>
-            <td th:text="${app.getEvent().getHall().getName()}"></td>
-            <td th:text="${app.getEvent().getDate()}"></td>
+            <td th:text="${app.applicant.userName}"></td>
+            <td th:text="${app.applicant.email}"></td>
+            <td th:text="${app.applicant.phoneNumber}"></td>
+            <td th:text="${app.event.name}"></td>
+            <td th:text="${app.event.hall.name}"></td>
+            <td th:text="${app.event.date}"></td>
 
 
             <td>

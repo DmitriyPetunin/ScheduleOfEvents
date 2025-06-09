@@ -2,6 +2,8 @@ package ru.kpfu.itis.tomatoevents.util
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
+import ru.kpfu.itis.tomatoevents.dto.ChatMessageDto
+import ru.kpfu.itis.tomatoevents.entity.ChatMessage
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatterBuilder
 import java.time.temporal.ChronoField
@@ -34,3 +36,8 @@ fun <T> convertListToPage(list: List<T>, pageable: Pageable): Page<T> {
     val end = min((start + pageable.pageSize), list.size)
     return PageImpl(list.subList(start, end), pageable, list.size.toLong())
 }
+fun ChatMessage.toDto() = ChatMessageDto(
+    content = this.content,
+    senderName = this.senderName,
+    timestamp = this.timestamp.toInstant()
+)

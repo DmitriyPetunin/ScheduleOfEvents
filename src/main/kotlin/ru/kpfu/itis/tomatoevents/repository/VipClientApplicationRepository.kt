@@ -7,7 +7,7 @@ import ru.kpfu.itis.tomatoevents.entity.VipApplication
 
 
 @Repository
-interface VipClientApplicationRepository: JpaRepository<VipApplication, Int> {
+interface VipClientApplicationRepository: JpaRepository<VipApplication, Long> {
 
-    fun findByApplicantName_Id(id:Long):VipApplication
+    fun findByApplicantId(userId: Long): VipApplication
 }

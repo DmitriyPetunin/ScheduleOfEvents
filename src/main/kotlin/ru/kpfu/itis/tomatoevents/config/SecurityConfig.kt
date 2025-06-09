@@ -13,13 +13,14 @@ import org.springframework.security.config.annotation.web.configurers.LogoutConf
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository
+import org.springframework.security.web.context.SecurityContextRepository
 import ru.kpfu.itis.tomatoevents.service.UserDetailsServiceImpl
 
-@RequiredArgsConstructor
+@Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@Configuration
-class SecurityConfig (
+class SecurityConfig(
     private val userDetailsServiceImpl: UserDetailsServiceImpl
 ) {
 
@@ -27,30 +28,52 @@ class SecurityConfig (
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
         http
-            .authorizeHttpRequests { request ->
-                request
+            .authorizeHttpRequests { requests ->
+                requests
                     .requestMatchers(
                         "/", "/welcome/**", "/welcomeStatic/**",
-                        "/scheduleEvents/**", "/scheduleEventsStatic/**", "/events/**",
-                        "/base/**", "/baseStatic/**",
-                        "/error/**", "/errorStatic/**",
-                        "/branding/**"
+                        "/css/**", "/js/**", "/images/**",
+                        "/scheduleEvents/**", "/scheduleEventsStatic/**",
+                        "/events/**", "/base/**", "/baseStatic/**",
+                        "/error/**", "/errorStatic/**", "/branding/**",
+                        "/test/**", "/registration", "/chat/**", "/ws-chat/**"
                     ).permitAll()
-                    .requestMatchers("/security/**", "/securityStatic/**", "/registration", "/login").anonymous()
+                    .requestMatchers("/login", "/security/**", "/securityStatic/**").anonymous()
                     .anyRequest().authenticated()
             }
-            .formLogin { login ->login
-                .loginPage("/login")
-                .successForwardUrl("/")
-                .permitAll()
+            .formLogin { form ->
+                form
+                    .loginPage("/login")
+                    .defaultSuccessUrl("/")
+                    .permitAll()
             }
-            .logout { it.permitAll() }
+            .logout { logout ->
+                logout
+                    .logoutSuccessUrl("/login?logout")
+                    .permitAll()
+            }
+            .securityContext { securityContext ->
+                securityContext
+                    .requireExplicitSave(false)
+                    .securityContextRepository(securityContextRepository())
+            }
+            .csrf { csrf ->
+                csrf.disable()  // Временно для тестирования, потом включите
+            }
 
-        return http.build();
+        return http.build()
     }
 
     @Bean
-    fun passwordEncoder():PasswordEncoder{
+    fun securityContextRepository(): SecurityContextRepository {
+        return HttpSessionSecurityContextRepository().apply {
+            setDisableUrlRewriting(true)
+            setSpringSecurityContextKey("SPRING_SECURITY_CONTEXT")
+        }
+    }
+
+    @Bean
+    fun passwordEncoder(): PasswordEncoder {
         return BCryptPasswordEncoder()
     }
 

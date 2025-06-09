@@ -29,9 +29,9 @@
                     <span th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}" style="color: red;"></span>
 
 
-                    <p class="lastName-text">Отчество</p>
+                    <p class="lastName-text">Фамилия</p>
                     <label for="lastName" style="display: none"></label>
-                    <input type="text" th:field="*{lastName}" id="lastName" placeholder="Введите отчество"/>
+                    <input type="text" th:field="*{lastName}" id="lastName" placeholder="Введите фамилию"/>
                     <span th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" style="color: red;"></span>
                 </div>
             </div>
@@ -41,8 +41,6 @@
                     Сохранить изменения
                 </button>
             </div>
-            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
         </form>
     </div>
 

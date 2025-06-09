@@ -13,7 +13,7 @@ data class EventUpdateDto(
     val name: String,
 
     @field:NotNull(message = "Выберите зал")
-    val hallId: Int,
+    val hallId: Long,
 
     @field:NotBlank(message = "Описание не может быть пустым")
     @field:Size(max = 180, message = "Описание слишком длинное")

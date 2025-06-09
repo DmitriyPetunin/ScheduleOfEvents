@@ -27,7 +27,7 @@ class UserValidator(
         try {
             userDetailsService.loadUserByUsername(user.userName)
             errors.rejectValue(
-                "userName",  // должно точно соответствовать имени поля в DTO
+                "userName",
                 "username.duplicate",
                 "Пользователь с таким именем уже существует"
             )
@@ -41,6 +41,5 @@ class UserValidator(
             )
         }
 
-        errors.rejectValue("username","", "Человек с таким именем пользователя уже существует")
     }
 }

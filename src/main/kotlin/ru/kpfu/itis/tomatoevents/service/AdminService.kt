@@ -16,7 +16,7 @@ import ru.kpfu.itis.tomatoevents.repository.UserRepository
 class AdminService(
     private val passwordEncoder: PasswordEncoder,
     private val userRepository: UserRepository,
-    private val userDetailsService: UserDetailsServiceImpl,
+    private val userService: UserService,
     private val hallsService: HallService,
     private val bankService: BankService
 ) {
@@ -25,7 +25,7 @@ class AdminService(
     @Transactional
     fun postConstructAdmin() {
         if (!userRepository.existsByUserName("admin")){
-            createAdminUser().run { userDetailsService.save(this) }
+            createAdminUser().run { userService.save(this) }
         }
 
 
@@ -50,7 +50,7 @@ class AdminService(
     @Transactional
     fun postConstructVIP() {
         if (!userRepository.existsByUserName("vip")) {
-            createVipUser().run { userDetailsService.save(this) }
+            createVipUser().run { userService.save(this) }
         }
     }
     private fun createAdminUser(): User {

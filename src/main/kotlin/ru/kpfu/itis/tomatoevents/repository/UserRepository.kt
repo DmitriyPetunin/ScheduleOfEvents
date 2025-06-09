@@ -9,9 +9,7 @@ import java.util.Optional
 @Repository
 interface UserRepository: JpaRepository<User,Long>{
     fun existsByUserName(username: String): Boolean
-
+    fun existsUserById(id:Long):Boolean
     fun findByUserName(name:String): User?
     fun findUserByEmail(email:String): User?
-
-    fun findUserById(id:Long): User?
 }

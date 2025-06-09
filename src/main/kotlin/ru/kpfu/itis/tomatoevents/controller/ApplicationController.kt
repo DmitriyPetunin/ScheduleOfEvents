@@ -17,6 +17,7 @@ import ru.kpfu.itis.tomatoevents.entity.Price
 import ru.kpfu.itis.tomatoevents.service.*
 import ru.kpfu.itis.tomatoevents.exception.HallNotFoundException
 import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
+import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -30,8 +31,8 @@ class ApplicationController(
     private val applicationService: ApplicationService,
     private val eventsService: EventService,
     private val hallsService: HallService,
-    private val userDetailsService: UserDetailsServiceImpl,
-    private val priceService: PriceService
+    private val priceService: PriceService,
+    private val userService: UserService
 ) {
 
     private val logger = LoggerFactory.getLogger(this::class.java)
@@ -57,8 +58,8 @@ class ApplicationController(
         }
         return try {
             val authentication = SecurityContextHolder.getContext().authentication
-
-            val user = userDetailsService.findByUsername(authentication.name)
+            val userDetails = authentication.principal as UserDetailsImpl
+            val user = userService.findById(userDetails.user.id)
             val hall = hallsService.findById(eventDto.hallId)
 
             val event = Event(
@@ -85,9 +86,6 @@ class ApplicationController(
                 )
             )
             "redirect:/successful-submission"
-        }catch (e: UserNotFoundException) {
-            redirectAttributes.addFlashAttribute("error", "User not found: ${e.message}")
-            "redirect:/admin/submit"
         } catch (e: HallNotFoundException){
             redirectAttributes.addFlashAttribute("error", "Hall not found: ${e.message}")
             "redirect:/admin/submit"
@@ -103,7 +101,7 @@ class ApplicationController(
     @GetMapping("/successfully")
     fun creatingEvent(model: Model): String {
         model.addAttribute("event",EventDto())
-        return "admin/create-event"
+        return "admin/submit"
     }
 
     @PostMapping("/create-event")

@@ -7,7 +7,7 @@ import ru.kpfu.itis.tomatoevents.entity.BankCard
 
 
 @Repository
-interface BankRepository: JpaRepository<BankCard, Int> {
+interface BankRepository: JpaRepository<BankCard, Long> {
 
     fun findBankCardByCardNumber(number:String):BankCard
 }

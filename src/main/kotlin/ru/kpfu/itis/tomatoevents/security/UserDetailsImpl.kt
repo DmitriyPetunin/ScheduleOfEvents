@@ -12,7 +12,7 @@ import java.util.Collections
 
 @Getter
 class UserDetailsImpl(
-    private val user: User
+    val user: User
 ): UserDetails {
 
 
@@ -23,5 +23,5 @@ class UserDetailsImpl(
     override fun getPassword(): String = user.password
 
 
-    override fun getUsername(): String? = user.userName
+    override fun getUsername(): String = user.userName
 }

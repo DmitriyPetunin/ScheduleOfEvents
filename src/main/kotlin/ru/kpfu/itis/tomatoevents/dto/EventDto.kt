@@ -11,6 +11,6 @@ data class EventDto(
     val eventDate: LocalDate = LocalDate.now(),
     val eventTime: LocalTime = LocalTime.now().plusHours(1),
     val duration: Long = 0,
-    val hallId: Int = 0,
+    val hallId: Long = 0,
     val prices: List<Int> = emptyList()
 )
