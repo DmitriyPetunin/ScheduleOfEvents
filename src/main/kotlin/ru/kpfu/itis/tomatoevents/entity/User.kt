@@ -51,4 +51,14 @@ data class User(
 
     @OneToMany(mappedBy = "ownerTicket", cascade = [CascadeType.ALL], orphanRemoval = true)
     val tickets: MutableList<Ticket> = mutableListOf(),
-)
+){
+    companion object{
+        val EMPTY = User(
+            id = 0,
+            userName = "",
+            email = "",
+            password = "",
+
+        )
+    }
+}

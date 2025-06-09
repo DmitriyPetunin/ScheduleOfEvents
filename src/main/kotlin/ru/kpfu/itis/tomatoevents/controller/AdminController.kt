@@ -15,17 +15,16 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.kpfu.itis.tomatoevents.dto.EventDto
 import ru.kpfu.itis.tomatoevents.dto.EventUpdateDto
 import ru.kpfu.itis.tomatoevents.entity.Event
 import ru.kpfu.itis.tomatoevents.service.ApplicationService
 import ru.kpfu.itis.tomatoevents.service.EventService
 import ru.kpfu.itis.tomatoevents.service.HallService
 import ru.kpfu.itis.tomatoevents.service.VipClientApplicationService
-import ru.kpfu.itis.tomatoevents.util.atTimeToDate
-import ru.kpfu.itis.tomatoevents.util.convertListToPage
 import ru.kpfu.itis.tomatoevents.exception.HallNotFoundException
 import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
-import ru.kpfu.itis.tomatoevents.util.format
+import ru.kpfu.itis.tomatoevents.util.*
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -55,8 +54,7 @@ class AdminController(
             "past" -> { eventsService.findEventByDateBefore() }
             else ->  eventsService.findEventByDateAfter()
         }
-        val page = convertListToPage(events, pageable)
-        model.addAttribute("eventsPage", page)
+        model.addAttribute("events", events.map { it.toDto() })
         return "admin/events/events"
     }
 
@@ -89,17 +87,17 @@ class AdminController(
     @GetMapping("/requests")
     fun requests(): String = "admin/events/requests"
 
-    @GetMapping("/{id}/edit")
+    @GetMapping("/edit/{id}")
     fun edit(@PathVariable id: Long, model: Model): String {
         val event = eventsService.findById(id)
-        model.addAttribute("event", event)
-        model.addAttribute("halls", hallService.findAll())
+        model.addAttribute("event", event.toUpdateDto())
+        model.addAttribute("halls", hallService.findAll().map { it.toDto() })
         return "admin/events/edit"
     }
 
     @GetMapping("/{id}")
     fun show(@PathVariable id: Long, model: Model): String {
-        model.addAttribute("event", eventsService.findById(id))
+        model.addAttribute("event", eventsService.findById(id).toDto())
         model.addAttribute("formatDate", {date:Date ->
             date.toInstant()
                 .atZone(ZoneId.systemDefault())
@@ -118,7 +116,7 @@ class AdminController(
         redirectAttributes: RedirectAttributes
     ): String {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("halls", hallService.findAll())
+            model.addAttribute("halls", hallService.findAll().map { it.toDto() })
             return "admin/events/edit"
         }
 
@@ -137,7 +135,7 @@ class AdminController(
 
             val event = eventsService.updateEvent(updatedEvent)
 
-            // Определяем редирект в зависимости от даты события
+
             val redirectChoice = if (event.date.after(Date())) "current" else "past"
             "redirect:/admin/events?choice=$redirectChoice"
 
@@ -169,7 +167,7 @@ class AdminController(
     }
 
     @PostMapping("/reject-vip/{id}")
-    fun rejectVip(@PathVariable id: Long, model: Model): String {
+    fun rejectVip(@PathVariable id: Long): String {
         vipClientApplicationService.rejectApplication(id)
         return "redirect:/admin/events/vip-application"
     }

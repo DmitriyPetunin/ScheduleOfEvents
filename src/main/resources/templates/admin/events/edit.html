@@ -14,6 +14,7 @@
     <div class="title">Редактирование мероприятия</div>
     <div class="event-container">
         <form th:id="editForm" th:method="PATCH" th:action="@{/admin/events/{id} (id=${event.getId()})}" th:object="${event}">
+
             <div class="event-details">
                 <div class="input-box">
                     <span class="details">Введите название мероприятия</span>
@@ -24,7 +25,7 @@
                 <div class="input-box">
                     <span class="details">Выберите зал</span>
                     <label>
-                        <select th:placeholder="Зал" th:id="hall" th:field="*{hall}" required>
+                        <select th:placeholder="Зал" th:id="hall" th:field="*{hallId}" required>
                             <option th:each="hall : ${halls}" th:value="${hall.id}" th:text="${hall.name}">Название зала</option>
                         </select>
                     </label>
@@ -32,13 +33,13 @@
                 <div class="input-box">
                     <span class="details">Дата мероприятия</span>
                     <label>
-                        <input type="date" th:id="eventDate" th:name="eventDate" placeholder="Дата" th:value="${#dates.format(event.getDate(), 'yyyy-MM-dd')}" required/>
+                        <input type="date" th:id="eventDate" th:name="eventDate" placeholder="Дата" th:value="${#temporals.format(event.eventDate, 'yyyy-MM-dd')}" required/>
                     </label>
                 </div>
                 <div class="input-box">
                     <span class="details">Время начала мероприятия</span>
                     <label>
-                        <input type="time" th:id="eventTime" th:name="eventTime" placeholder="Время" th:value="${#dates.format(event.getDate(), 'HH:mm')}" required/>
+                        <input type="time" th:id="eventTime" th:name="eventTime" placeholder="Время" th:value="${#temporals.format(event.eventDate, 'HH:mm')}" required/>
                     </label>
                 </div>
                 <div class="input-box duration">

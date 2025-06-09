@@ -3,7 +3,12 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import ru.kpfu.itis.tomatoevents.dto.ChatMessageDto
+import ru.kpfu.itis.tomatoevents.dto.EventDto
+import ru.kpfu.itis.tomatoevents.dto.EventUpdateDto
+import ru.kpfu.itis.tomatoevents.dto.HallDto
 import ru.kpfu.itis.tomatoevents.entity.ChatMessage
+import ru.kpfu.itis.tomatoevents.entity.Event
+import ru.kpfu.itis.tomatoevents.entity.Hall
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatterBuilder
 import java.time.temporal.ChronoField
@@ -40,4 +45,33 @@ fun ChatMessage.toDto() = ChatMessageDto(
     content = this.content,
     senderName = this.senderName,
     timestamp = this.timestamp.toInstant()
+)
+
+fun Event.toUpdateDto(): EventUpdateDto = EventUpdateDto(
+    id = this.id,
+    name = this.name,
+    description = this.description,
+    hallId = this.hall.id,
+    duration = this.duration,
+    eventDate = this.date.toLocalDate(),
+    eventTime = this.date.toLocalTime(),
+)
+fun Event.toDto(): EventDto = EventDto(
+    id = this.id,
+    name = this.name,
+    description = this.description,
+    category = this.category,
+    age = this.age,
+    eventDate = this.date.toLocalDate(),
+    duration = this.duration,
+    hall = this.hall,
+    owner = this.owner,
+    status = this.status
+    )
+
+fun Hall.toDto(): HallDto = HallDto(
+    id = this.id,
+    name = this.name,
+    countSeats = this.countSeats,
+    events = this.events
 )

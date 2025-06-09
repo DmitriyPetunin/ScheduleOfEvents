@@ -16,7 +16,6 @@ import ru.kpfu.itis.tomatoevents.entity.Event
 import ru.kpfu.itis.tomatoevents.entity.Price
 import ru.kpfu.itis.tomatoevents.service.*
 import ru.kpfu.itis.tomatoevents.exception.HallNotFoundException
-import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
 import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
 
 import java.time.LocalDate;
@@ -60,7 +59,7 @@ class ApplicationController(
             val authentication = SecurityContextHolder.getContext().authentication
             val userDetails = authentication.principal as UserDetailsImpl
             val user = userService.findById(userDetails.user.id)
-            val hall = hallsService.findById(eventDto.hallId)
+            val hall = hallsService.findById(eventDto.hall.id)
 
             val event = Event(
                 name = eventDto.name,

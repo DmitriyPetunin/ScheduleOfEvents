@@ -47,7 +47,7 @@ class UserController(
         return "profileView/edit"
     }
 
-    @GetMapping("/events")
+    @GetMapping("/showEvents")
     fun showUserEvents(model: Model): String {
         model.addAttribute("user", userService.findById(currentUser.id))
         return "profileView/showEvents"

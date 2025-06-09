@@ -23,4 +23,11 @@ class Hall(
 
     @OneToMany(mappedBy = "hall", cascade = [CascadeType.ALL], orphanRemoval = true)
     var events: MutableList<Event> = mutableListOf()
-)
+){
+    companion object{
+        val EMPTY = Hall(
+            name = "",
+            countSeats = 0,
+        )
+    }
+}
