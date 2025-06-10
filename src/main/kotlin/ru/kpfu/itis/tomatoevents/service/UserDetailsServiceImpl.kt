@@ -16,7 +16,7 @@ class UserDetailsServiceImpl(
 ) : UserDetailsService {
     @Transactional
     override fun loadUserByUsername(username: String): UserDetails {
-        val user = userRepository.findByUserName(username)
+        val user = userRepository.findUserByEmail(username)
         return user
             ?.let (::UserDetailsImpl )
             ?: throw UsernameNotFoundException("User '$username' not found")

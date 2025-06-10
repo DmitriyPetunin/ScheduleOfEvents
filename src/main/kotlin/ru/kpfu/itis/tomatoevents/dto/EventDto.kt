@@ -2,8 +2,10 @@ package ru.kpfu.itis.tomatoevents.dto
 
 import ru.kpfu.itis.tomatoevents.entity.Hall
 import ru.kpfu.itis.tomatoevents.entity.User
+import ru.kpfu.itis.tomatoevents.util.toDto
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.*
 
 data class EventDto(
     val id:Long = 0,
@@ -16,6 +18,5 @@ data class EventDto(
     val eventDate: LocalDate = LocalDate.now(),
     val eventTime: LocalTime = LocalTime.now().plusHours(1),
     val duration: Long = 0,
-    val hall: Hall = Hall.EMPTY,
-    val prices: List<Int> = emptyList()
+    val hall: HallDto = Hall.EMPTY.toDto(),
 )

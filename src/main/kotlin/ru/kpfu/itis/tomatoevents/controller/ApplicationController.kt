@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.kpfu.itis.tomatoevents.dto.EventCreateDto
 import ru.kpfu.itis.tomatoevents.dto.EventDto
 import ru.kpfu.itis.tomatoevents.entity.Application
 import ru.kpfu.itis.tomatoevents.entity.Event
@@ -17,6 +18,7 @@ import ru.kpfu.itis.tomatoevents.entity.Price
 import ru.kpfu.itis.tomatoevents.service.*
 import ru.kpfu.itis.tomatoevents.exception.HallNotFoundException
 import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
+import ru.kpfu.itis.tomatoevents.util.toDto
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -32,34 +34,36 @@ class ApplicationController(
     private val hallsService: HallService,
     private val priceService: PriceService,
     private val userService: UserService
-) {
+):BaseController(userService = userService) {
 
     private val logger = LoggerFactory.getLogger(this::class.java)
 
     @GetMapping("/create-event")
     fun submitForm(model: Model): String {
-        model.addAttribute("event", EventDto())
-        model.addAttribute("halls", hallsService.findAll())
+        model.addAttribute("event", EventCreateDto())
+        model.addAttribute("halls", hallsService.findAll().map { it.toDto() })
         return "admin/submit"
     }
 
     @PatchMapping("/submission")
     fun handleEventSubmission(
-        @ModelAttribute("event") @Valid eventDto: EventDto,
+        @ModelAttribute("event") @Valid eventDto: EventCreateDto,
         bindingResult: BindingResult,
         redirectAttributes: RedirectAttributes,
         model: Model
     ): String {
 
+        val listOfPrice = listOf(500,1000,1500,2000,2500)
+
         if (bindingResult.hasErrors()) {
-            model.addAttribute("halls", hallsService.findAll())
+            bindingResult.allErrors.forEach { error ->
+                logger.error("Validation error: ${error.objectName} - ${error.defaultMessage}")
+            }
+            model.addAttribute("halls", hallsService.findAll().map { it.toDto() })
             return "admin/submit"
         }
         return try {
-            val authentication = SecurityContextHolder.getContext().authentication
-            val userDetails = authentication.principal as UserDetailsImpl
-            val user = userService.findById(userDetails.user.id)
-            val hall = hallsService.findById(eventDto.hall.id)
+            val hall = hallsService.findById(eventDto.hallId)
 
             val event = Event(
                 name = eventDto.name,
@@ -68,19 +72,21 @@ class ApplicationController(
                 age = eventDto.age,
                 date = convertToDate(eventDto.eventDate, eventDto.eventTime),
                 duration = eventDto.duration,
-                owner = user,
+                owner = currentUser,
                 hall = hall,
             )
 
             val savedEvent = eventsService.save(event)
 
-            eventDto.prices.forEach { priceValue ->
+            listOfPrice.forEach { priceValue ->
                 priceService.save(Price(price = priceValue, ownerEvent = savedEvent))
             }
 
+            eventsService.updateEventPrices(eventId = savedEvent.id, newPrices = listOfPrice)
+
             applicationService.save(
                 Application(
-                    applicant = user,
+                    applicant = currentUser,
                     event = savedEvent,
                 )
             )
@@ -99,7 +105,7 @@ class ApplicationController(
 
     @GetMapping("/successfully")
     fun creatingEvent(model: Model): String {
-        model.addAttribute("event",EventDto())
+        model.addAttribute("event",EventCreateDto())
         return "admin/submit"
     }
 

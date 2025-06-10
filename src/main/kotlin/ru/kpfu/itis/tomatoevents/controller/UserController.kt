@@ -16,28 +16,27 @@ import ru.kpfu.itis.tomatoevents.dto.UserUpdateDto
 import ru.kpfu.itis.tomatoevents.entity.User
 import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
 import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
+import ru.kpfu.itis.tomatoevents.service.TicketService
 import ru.kpfu.itis.tomatoevents.service.UserDetailsServiceImpl
 import ru.kpfu.itis.tomatoevents.service.UserService
+import ru.kpfu.itis.tomatoevents.util.toTicketDto
 
 
 @Controller
 @RequestMapping("/user")
 class UserController(
     private val userService: UserService,
-) {
+): BaseController(userService = userService) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
-    private val currentUser: User
-        get() {
-            val authentication = SecurityContextHolder.getContext().authentication
-            val userDetails = authentication.principal as UserDetailsImpl
-            return userDetails.user
-        }
 
     @GetMapping
     fun showProfile(model: Model): String {
         logger.info("Отображение профиля пользователя ${currentUser.userName}")
-        model.addAttribute("user", userService.findById(currentUser.id))
+        val user = userService.findById(currentUser.id)
+        val tickets = user.tickets.map { it.toTicketDto() }
+        model.addAttribute("user", user)
+        model.addAttribute("tickets", tickets)
         return "profileView/profileInfo"
     }
 
@@ -49,7 +48,10 @@ class UserController(
 
     @GetMapping("/showEvents")
     fun showUserEvents(model: Model): String {
-        model.addAttribute("user", userService.findById(currentUser.id))
+        val user = userService.findById(currentUser.id)
+        val tickets = user.tickets
+        model.addAttribute("user", user)
+        model.addAttribute("tickets", tickets.map { it.toTicketDto() })
         return "profileView/showEvents"
     }
 

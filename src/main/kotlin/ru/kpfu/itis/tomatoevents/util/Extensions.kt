@@ -2,13 +2,10 @@ package ru.kpfu.itis.tomatoevents.util
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
-import ru.kpfu.itis.tomatoevents.dto.ChatMessageDto
-import ru.kpfu.itis.tomatoevents.dto.EventDto
-import ru.kpfu.itis.tomatoevents.dto.EventUpdateDto
-import ru.kpfu.itis.tomatoevents.dto.HallDto
-import ru.kpfu.itis.tomatoevents.entity.ChatMessage
-import ru.kpfu.itis.tomatoevents.entity.Event
-import ru.kpfu.itis.tomatoevents.entity.Hall
+import ru.kpfu.itis.tomatoevents.dto.*
+import ru.kpfu.itis.tomatoevents.entity.*
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatterBuilder
 import java.time.temporal.ChronoField
@@ -47,6 +44,23 @@ fun ChatMessage.toDto() = ChatMessageDto(
     timestamp = this.timestamp.toInstant()
 )
 
+fun User.toUserDto():UserDto = UserDto(
+    id = this.id,
+    userName = this.userName,
+    email = this.email
+)
+
+
+fun Ticket.toTicketDto(): TicketDto = TicketDto(
+    id = this.id,
+    col = this.col,
+    row = this.row,
+    ownerTicket = this.ownerTicket,
+    event = this.event.toDto(),
+    price = this.price
+)
+
+
 fun Event.toUpdateDto(): EventUpdateDto = EventUpdateDto(
     id = this.id,
     name = this.name,
@@ -63,9 +77,9 @@ fun Event.toDto(): EventDto = EventDto(
     category = this.category,
     age = this.age,
     eventDate = this.date.toLocalDate(),
+    eventTime = this.date.toLocalTime(),
     duration = this.duration,
-    hall = this.hall,
-    owner = this.owner,
+    hall = this.hall.toDto(),
     status = this.status
     )
 

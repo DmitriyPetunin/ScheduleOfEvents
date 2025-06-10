@@ -90,19 +90,16 @@
         </thead>
         <tbody>
         <tr th:each="app : ${applications}">
-            <td th:text="${app.getApplicantName().getUsername()}"></td>
-            <td th:text="${app.getApplicantName().getName()}"></td>
-            <td th:text="${app.getApplicantName().getFamilyName()}"></td>
-            <td th:text="${app.getApplicantName().getSurname()}"></td>
-            <td th:text="${app.getApplicantName().getEmail()}"></td>
-
-
+            <td th:text="${app.applicant.userName}"></td>
+            <td th:text="${app.applicant.firstName}"></td>
+            <td th:text="${app.applicant.lastName}"></td>
+            <td th:text="${app.applicant.email}"></td>
 
             <td>
-                <form th:action="@{/admin/events/approve-vip/{id} (id = ${app.getId()})}" method="post">
+                <form th:action="@{/admin/events/approve-vip/{id} (id = ${app.id})}" method="post">
                     <button type="submit" class="btn btn-success">✔</button>
                 </form>
-                <form th:action="@{/admin/events/reject-vip/{id} (id = ${app.getId()})}" method="post">
+                <form th:action="@{/admin/events/reject-vip/{id} (id = ${app.id})}" method="post">
                     <button type="submit" class="btn btn-danger">✖</button>
                 </form>
             </td>

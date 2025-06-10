@@ -22,7 +22,7 @@
             У вас пока нет билетов
         </div>
 
-        <ul class="event" th:each="ticket : ${user.tickets}">
+        <ul class="event" th:each="ticket : ${tickets}">
             <li class="list-element">
                 <ul class="event-bar">
                     <li class="name-event-info">
@@ -36,29 +36,28 @@
                     </li>
                     <li class="date-info">
                         <i class="bi bi-calendar3"></i>
-                        <span class="date" th:text="${#temporals.format(ticket.event.date, 'dd.MM.yyyy HH:mm')}">
-                        </span>
+                        <span class="date" th:text="${#temporals.format(ticket.event.eventDate, 'yyyy-MM-dd')}"></span>
                     </li>
                     <li class="seat-place-info">
                         <i class="bi bi-ticket-perforated"></i>
-                        <span class="seat-place" th:text="${ticket.getRow() + ' ряд / ' + ticket.getCol() + ' место'}">
+                        <span class="seat-place" th:text="${ticket.row + ' ряд / ' + ticket.col + ' место'}">
                         </span>
                     </li>
                     <li class="price-info">
                         <i class="bi bi-tag-fill"></i>
-                        <span class="price" th:text="${ticket.price.price + ' ₽'}">
+                        <span class="price" th:text="${ticket.price.price + '₽'}">
                         </span>
                     </li>
                 </ul>
-                <form th:action="@{/order(type=${ticket.getEvent().getHall().getId()}, e=${ticket.getEvent().getId()})}">
+                <form th:action="@{/order/{type}/{eventId}(type=${ticket.event.hall.id}, eventId=${ticket.event.id})}">
                     <button class="event-link-button">
-                        ссылка на мероприятие
+                        ссылка на меро
                     </button>
                 </form>
             </li>
         </ul>
     </div>
 </main>
-<footer th:insert="~{base/base::basefooter}"></footer>
 </body>
+<footer th:insert="~{base/base::basefooter}"></footer>
 </html>

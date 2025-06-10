@@ -5,9 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
 import org.springframework.data.repository.query.Param
+import org.springframework.stereotype.Repository
 import ru.kpfu.itis.tomatoevents.entity.Price
-
+@Repository
 interface PriceRepository: JpaRepository<Price, Long> {
-    @Query("SELECT p FROM Price p WHERE p.id IN :ids")
-    fun findAllByIds(@Param("ids") ids: List<Int>): List<Price>
 }

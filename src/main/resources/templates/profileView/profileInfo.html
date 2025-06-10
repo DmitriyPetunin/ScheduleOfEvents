@@ -6,7 +6,7 @@
     <title>Info</title>
     <link rel="icon" href="/branding/favicon.ico" type="image/x-icon">
 </head>
-<body style="height: 1000px;">
+<body>
 <header th:insert="~{base/base::baseheader}">
 </header>
 <main>
@@ -68,41 +68,42 @@
     </div>
 
     <p class="history-text" style="color: #FFFFFF;">История покупок</p>
-    <ul class="history-list" th:each="ticket : ${user.getTickets()}" th:if="${user.getTickets().indexOf(ticket) < 5}">
-        <div class="list-element" style="">
-            <ul class="event-bar">
-                <li class="name-event-info">
+    <div class="history-container">
+        <ul class="history-list" th:each="ticket : ${tickets}">
+            <div class="list-element" style="">
+                <ul class="event-bar">
+                    <li class="name-event-info">
                     <span class="name-concert" th:text="${ticket.getEvent().getName()}">
                     </span>
-                </li>
-                <li class="name-place-info">
-                    <i class="bi bi-geo-alt-fill"></i>
-                    <span class="name-place" th:text="${ticket.getEvent().getHall().getName()}">
+                    </li>
+                    <li class="name-place-info">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <span class="name-place" th:text="${ticket.getEvent().getHall().getName()}">
                     </span>
-                </li>
-                <li class="date-info">
-                    <i class="bi bi-calendar3"></i>
-                    <span class="date" th:text="${ticket.getEvent().getDate().toLocaleString()}">
+                    </li>
+                    <li class="date-info">
+                        <i class="bi bi-calendar3"></i>
+                        <span class="date" th:text="${#temporals.format(ticket.event.eventDate, 'yyyy-MM-dd')}"></span>
+                    </li>
+                    <li class="seat-place-info">
+                        <i class="bi bi-ticket-perforated"></i>
+                        <span class="seat-place" th:text="${ticket.getRow() + ' ряд / ' + ticket.getCol() + ' место'}">
                     </span>
-                </li>
-                <li class="seat-place-info">
-                    <i class="bi bi-ticket-perforated"></i>
-                    <span class="seat-place" th:text="${ticket.getRow() + ' ряд / ' + ticket.getCol() + ' место'}">
+                    </li>
+                    <li class="price-info">
+                        <i class="bi bi-tag-fill"></i>
+                        <span class="price" th:text="${ticket.price.price + '₽'}">
                     </span>
-                </li>
-                <li class="price-info">
-                    <i class="bi bi-tag-fill"></i>
-                    <span class="price" th:text="${ticket.getPrice().getPrice()}">
-                    </span>
-                </li>
-            </ul>
-            <form th:action="@{/order(type=${ticket.getEvent().getHall().getId()}, e=${ticket.getEvent().getId()})}">
-                <button class="event-link-button">
-                    ссылка на мероприятие
-                </button>
-            </form>
-        </div>
-    </ul>
+                    </li>
+                </ul>
+                <form th:action="@{/order/{type}/{eventId}(type=${ticket.event.hall.id}, eventId=${ticket.event.id})}">
+                    <button class="event-link-button">
+                        ссылка на меро
+                    </button>
+                </form>
+            </div>
+        </ul>
+    </div>
     <form th:action="@{/user/showEvents}">
         <button class="all-events-link-button">
             Посмотреть все...

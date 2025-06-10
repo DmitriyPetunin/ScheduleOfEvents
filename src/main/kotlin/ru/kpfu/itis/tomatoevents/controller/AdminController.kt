@@ -15,7 +15,6 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
-import ru.kpfu.itis.tomatoevents.dto.EventDto
 import ru.kpfu.itis.tomatoevents.dto.EventUpdateDto
 import ru.kpfu.itis.tomatoevents.entity.Event
 import ru.kpfu.itis.tomatoevents.service.ApplicationService
@@ -40,9 +39,6 @@ class AdminController(
     private val eventsService: EventService,
     private val hallService: HallService
 ) {
-
-    private val logger = LoggerFactory.getLogger(this::class.java)
-
     @GetMapping
     fun events(
         @RequestParam(required = false)
@@ -54,7 +50,7 @@ class AdminController(
             "past" -> { eventsService.findEventByDateBefore() }
             else ->  eventsService.findEventByDateAfter()
         }
-        model.addAttribute("events", events.map { it.toDto() })
+        model.addAttribute("events", events)
         return "admin/events/events"
     }
 

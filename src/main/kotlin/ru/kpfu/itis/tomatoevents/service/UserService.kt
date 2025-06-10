@@ -4,6 +4,7 @@ import org.springframework.data.repository.findByIdOrNull
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.kpfu.itis.tomatoevents.dto.UserDto
 import ru.kpfu.itis.tomatoevents.dto.UserRegistrationDto
 import ru.kpfu.itis.tomatoevents.dto.UserUpdateDto
 import ru.kpfu.itis.tomatoevents.dto.VipClientRegistrationDto
@@ -20,6 +21,7 @@ class UserService (
     private val passwordEncoder: PasswordEncoder
 ){
 
+    fun findByEmail(email:String) = userRepository.findUserByEmail(email)
 
     fun findById(id: Long): User {
         return userRepository.findById(id)
@@ -75,5 +77,10 @@ class UserService (
 
 
         return userRepository.save(user)
+    }
+
+    @Transactional(readOnly = true)
+    fun findAllMinimal(): List<UserDto> {
+        return userRepository.findAllMinimalProjection()
     }
 }

@@ -7,60 +7,50 @@
     <link rel="icon" href="/branding/favicon.ico" type="image/x-icon">
 </head>
 
-<!--<head th:fragment="basehead">-->
-<!--    <title>Успешно!</title>-->
-<!--    <link rel="icon" href="/branding/favicon.ico" type="image/x-icon">-->
-<!--</head>-->
 <body style="height: 1000px;">
 <header th:insert="~{base/base::baseheader}">
 </header>
 <style>
-    /* Устанавливаем базовые стили страницы */
+
     body {
-        background-color: #1E1E1E; /* Темный фон */
-        color: #0f0e00; /* Белый цвет текста */
-        font-family: 'Arial', sans-serif; /* Шрифт Arial */ /* Padding on left and right */
+        background-color: #1E1E1E;
+        color: #0f0e00;
+        font-family: 'Arial', sans-serif;
     }
 
-    /* Стилизуем контейнер */
     .container-submit {
         margin: 0 100px;
         padding: 10px 20px;
-        background-color: #FFF7DF; /* Темно-серый фон для контейнера */
-        border-radius: 8px; /* Скругленные углы */
-        margin-top: 1px; /* Отступ сверху */
+        background-color: #FFF7DF;
+        border-radius: 8px;
+        margin-top: 1px;
         color: #0f0e00;
     }
 
-    /* Метки для полей формы */
     .form-label {
-        color: #0f0e00; /* Светло-серый цвет меток */
+        color: #0f0e00;
     }
 
-    /* Стилизация полей ввода */
     .form-control {
-        background-color: #2D2D2D; /* Очень темный серый цвет фона */
-        border: 1px solid #444444; /* Граница чуть светлее, чем фон */
-        color: #FFFFFF; /* Белый цвет текста */
+        background-color: #2D2D2D;
+        border: 1px solid #444444;
+        color: #FFFFFF;
     }
 
-    /* Кнопка отправки */
     .btn-primary {
-        background-color: #2D2D2D; /* Зеленый цвет кнопки */
-        border: none; /* Убираем границу */
-        color: #FFFFFF; /* Белый текст */
+        background-color: #2D2D2D;
+        border: none;
+        color: #FFFFFF;
     }
 
-    /* Стиль для select */
     .form-select {
-        background-color: #2D2D2D; /* Цвет фона */
-        border: 1px solid #444444; /* Цвет границы */
-        color: #FFF; /* Цвет текста */
+        background-color: #2D2D2D;
+        border: 1px solid #444444;
+        color: #FFF;
     }
 
-    /* Подсказка в полях ввода */
     ::placeholder {
-        color: #666; /* Цвет подсказки */
+        color: #666;
     }
 </style>
 <br>
@@ -133,16 +123,16 @@
             <div th:if="${#fields.hasErrors('description')}" class="invalid-feedback" th:errors="*{description}"></div>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Цены на билеты</label>
-            <div class="row g-2">
-                <div class="col" th:each="price, stat : *{prices}">
-                    <label th:text="'Цена ' + (stat.index + 1)" class="form-label"></label>
-                    <input type="number" th:field="*{prices[__${stat.index}__]}" class="form-control" required>
-                </div>
-            </div>
-            <div th:if="${#fields.hasErrors('prices')}" class="invalid-feedback" th:errors="*{prices}"></div>
-        </div>
+<!--        <div class="mb-3">-->
+<!--            <label class="form-label">Цены на билеты</label>-->
+<!--            <div class="row g-2">-->
+<!--                <div class="col" th:each="price, stat : *{prices}">-->
+<!--                    <label th:text="'Цена ' + (stat.index + 1)" class="form-label"></label>-->
+<!--                    <input type="number" th:field="*{prices[__${stat.index}__]}" class="form-control" required>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--            <div th:if="${#fields.hasErrors('prices')}" class="invalid-feedback" th:errors="*{prices}"></div>-->
+<!--        </div>-->
 
         <button type="submit" class="btn btn-primary">Отправить заявку</button>
     </form>

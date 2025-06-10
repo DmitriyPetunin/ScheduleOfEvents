@@ -19,6 +19,24 @@ let priceId = document.getElementById('priceId')
 
 
 let selectedSeats = [];
+
+
+let usdRate = 0; // Будем хранить курс здесь
+
+async function fetchUsdRate() {
+    try {
+        // Используем API Центробанка России (пример)
+        const response = await fetch('https://www.cbr-xml-daily.ru/daily_json.js');
+        const data = await response.json();
+        usdRate = data.Valute.USD.Value;
+        console.log('Текущий курс USD:', usdRate);
+    } catch (error) {
+        console.error('Ошибка при получении курса USD:', error);
+        // Можно установить курс по умолчанию, если API не доступно
+        usdRate = 90; // Примерное значение
+    }
+}
+document.addEventListener('DOMContentLoaded', fetchUsdRate);
 document.addEventListener('DOMContentLoaded', function () {
     const cinemaHall = document.getElementById('cinema-hall');
     if (typeHall === '1') {
@@ -228,13 +246,13 @@ document.addEventListener('DOMContentLoaded', function () {
         seat = document.createElementNS("http://www.w3.org/2000/svg", 'circle');
         seat.setAttribute('cx', x);
         seat.setAttribute('cy', y + 30);
-        seat.setAttribute('data-coords', row + " " + col);
+        seat.setAttribute('data-coords', col + " " + row);
         seat.setAttribute('data-row', row);
         seat.setAttribute('data-col', col);
         seat.setAttribute('data-text', "");
         seat.setAttribute('price', priceSeats[price]);
         seat.setAttribute('priceId', priceId[price]);
-        if (!reservedSeatsData.includes(row + " " + col)) {
+        if (!reservedSeatsData.includes(col + " " + row)) {
             seat.setAttribute('fill', COLORS[price]);
         } else {
             seat.setAttribute('fill', 'grey');
@@ -286,27 +304,34 @@ document.addEventListener('DOMContentLoaded', function () {
 
         seat.addEventListener('mouseover', function (event) {
             if (!reservedSeatsData.includes(event.target.getAttribute("data-coords"))) {
-
                 const mouseX = event.target.getAttribute("cx") - 70;
                 const mouseY = event.target.getAttribute("cy") - 70;
+
                 if (typeHall === '1') {
                     event.target.setAttribute('r', '10');
                 } else {
                     event.target.setAttribute('r', '13');
                 }
 
+                const priceRub = event.target.getAttribute("price");
+                const priceUsd = (priceRub / usdRate).toFixed(2); // Конвертируем в доллары
+
                 tooltip.setAttribute('x', mouseX);
                 tooltip.setAttribute('y', mouseY);
                 tooltip.setAttribute('fill', 'grey');
+
                 text.setAttribute('x', mouseX);
                 text.setAttribute('y', mouseY);
                 tspan1.setAttribute('x', mouseX + 70);
-
                 tspan1.setAttribute('y', mouseY);
 
                 tspan2.setAttribute('x', mouseX + 70);
-                tspan2.textContent = event.target.getAttribute("data-row") + " ряд, " + event.target.getAttribute("data-col") + ' место';
-                tspan1.textContent = event.target.getAttribute("price") + ' ₽';
+                tspan2.textContent = event.target.getAttribute("data-row") + " ряд, " +
+                    event.target.getAttribute("data-col") + ' место';
+
+                // Изменяем эту строку для отображения обеих валют
+                tspan1.textContent = `${priceRub} ₽ (${priceUsd} $)`;
+
                 event.target.setAttribute('fill', '#483D8B');
                 cinemaHall.appendChild(tooltip);
                 cinemaHall.appendChild(text);

@@ -6,11 +6,12 @@ import jakarta.mail.MessagingException
 import jakarta.mail.SendFailedException
 import org.slf4j.LoggerFactory
 import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Controller
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import ru.kpfu.itis.tomatoevents.dto.TicketCreateDto
 import ru.kpfu.itis.tomatoevents.entity.*
 import ru.kpfu.itis.tomatoevents.service.*
 import ru.kpfu.itis.tomatoevents.exception.EventNotFoundException
@@ -31,7 +32,7 @@ class PaymentController(
     private val mailService: MailService,
     private val eventsService: EventService,
     private val priceService: PriceService
-) {
+): BaseController(userService = userService) {
 
     private val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -47,8 +48,10 @@ class PaymentController(
             defaultValue = " Введены неправильные данные, попробуйте еще раз!"
         ) message: String
     ): String {
-        val seatIds = seats.split(",").map { it.split(":")[1].toInt() }
+        val seatIds = seats.split(",").map { it.split(":")[1].toLong() }
         val prices = priceService.findAllByIds(seatIds)
+        println("prices")
+        prices.map { println(it.price) }
         val totalPrice = prices.sumOf { it.price }
 
         model.apply {
@@ -65,7 +68,7 @@ class PaymentController(
 
     @GetMapping("/successful-payment")
     fun successPage(): String = "success/successfulPayment"
-
+    @Transactional
     @PostMapping("/buy/{price}/{eventId}/{seats}")
     fun buy(
         bankCard: BankCard,
@@ -75,49 +78,67 @@ class PaymentController(
         redirectAttributes: RedirectAttributes
     ): String {
         return try {
-            val authentication = SecurityContextHolder.getContext().authentication
-            val userDetails = authentication.principal as UserDetailsImpl
-            val user = userService.findById(userDetails.user.id)
+            logger.info("Starting purchase process for eventId: $eventId, price: $price, seats: $seats")
 
 
-            // 1. Валидация карты
-            validateBankCard(bankCard, eventId, price, user.id)?.let { return it }
+            logger.info("Retrieved user: ${currentUser.id} (${currentUser.email})")
 
-            // 2. Получение события
+            validateBankCard(bankCard, eventId, price, currentUser.id)?.let {
+                logger.warn("Bank card validation failed: $it")
+                return it
+            }
+            logger.info("Bank card validation passed")
+
             val event = eventsService.findById(eventId)
+            logger.info("Retrieved event: ${event.id} (${event.name})")
 
             // 3. Создание билетов
-            val tickets = createTickets(seats, user, event)
+            val ticketsDto:List<TicketCreateDto> = createTickets(seats, currentUser, event)
+            logger.info("Created ${ticketsDto.size} tickets: ${ticketsDto.map { it.col + it.row }}")
 
             // 4. Проверка доступности мест
-            if (!checkTicket(tickets, eventId)) {
+            if (!checkTicket(ticketsDto, eventId)) {
+                logger.warn("Ticket availability check failed for seats: $seats")
                 return "redirect:/payment?e=$eventId&seats=$seats&error=true&message=..."
             }
+            logger.info("Ticket availability confirmed")
 
             // 5. Сохранение билетов
-            tickets.forEach { ticketService.save(it) }
+            val tickets = ticketsDto.map { ticketService.save(it) }
+            logger.info("Tickets successfully saved")
+
+            tickets.also {
+                currentUser.tickets.addAll(it)
+                event.tickets.addAll(it)
+            }
 
             // 6. Оплата
             bankService.pay(bankCard.cardNumber, price)
+            logger.info("Payment processed successfully for amount: $price")
 
             // 7. Отправка подтверждения
-            sendConfirmationEmail(user, event, tickets, price)
+            sendConfirmationEmail(currentUser, event, ticketsDto, price)
+            logger.info("Confirmation email sent to ${currentUser.email}")
 
             // 8. Сохранение изменений
-            userService.save(user)
+            userService.save(currentUser)
             eventsService.save(event)
+            logger.info("User and event data updated successfully")
+
             "redirect:/payment/successful-payment"
         } catch (e: EventNotFoundException) {
+            logger.error("Event not found: $eventId", e)
             redirectAttributes.addFlashAttribute("error", "Event not found")
             "redirect:/payment?e=$eventId&seats=$seats"
         } catch (e: Exception) {
-            logger.error("Purchase error", e)
+            logger.error("Purchase error for eventId: $eventId", e)
             redirectAttributes.addFlashAttribute("error", "Processing error")
             "redirect:/events"
         }
     }
 
-    private fun checkTicket(tickets: List<Ticket>, eventId: Long): Boolean {
+
+    private fun checkTicket(tickets: List<TicketCreateDto>, eventId: Long): Boolean {
         val ticketsDB = ticketService.findAllWhereEventId(eventId)
             .map { "${it.row} ${it.col}" }
             .toHashSet()
@@ -153,41 +174,71 @@ class PaymentController(
         seats: String,
         user: User,
         event: Event
-    ): List<Ticket> {
-        val priceIds = seats.split(",")
-            .map { seat ->
-                seat.split(":")[1].toInt()
+    ): List<TicketCreateDto> {
+        return try {
+            // 1. Разбиваем строку и извлекаем priceIds
+            val seatPricePairs = seats.split(",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .mapNotNull { seat ->
+                    try {
+                        val parts = seat.split(":")
+                        require(parts.size == 2) { "Invalid seat format" }
+
+                        val seatInfo = parts[0].trim()
+                        val priceId = parts[1].trim().toLong()
+
+                        seatInfo to priceId
+                    } catch (e: Exception) {
+                        logger.error("Invalid seat format: '$seat'", e)
+                        null
+                    }
+                }
+
+            if (seatPricePairs.isEmpty()) {
+                logger.warn("No valid seats provided in input: '$seats'")
+                return emptyList()
             }
-            .distinct()
 
-        val pricesById = priceService.findAllByIds(priceIds)
-            .associateBy { it.id }
+            // 2. Получаем все уникальные priceIds
+            val priceIds = seatPricePairs.map { it.second }.distinct()
+            val pricesById = priceService.findAllByIds(priceIds).associateBy { it.id }
 
-        return seats.split(",")
-            .mapNotNull { seat ->
-                val (seatInfo, priceIdStr) = seat.split(":")
-                val priceId = priceIdStr.toLong()
+            // 3. Создаем билеты
+            seatPricePairs.mapNotNull { (seatInfo, priceId) ->
+                try {
+                    val price = pricesById[priceId] ?: run {
+                        logger.warn("Price not found for id: $priceId")
+                        return@mapNotNull null
+                    }
 
-                pricesById[priceId]?.let { price ->
-                    val (row, col) = seatInfo.split(" ")
-                    Ticket(
-                        row = row,
-                        col = col,
+                    val seatParts = seatInfo.split(" ")
+                    require(seatParts.size == 2) { "Invalid seat info format" }
+
+                    val (col, row) = seatParts
+
+                    TicketCreateDto(
+                        row = row.trim(),
+                        col = col.trim(),
                         ownerTicket = user,
                         event = event,
                         price = price
-                    ).also {
-                        user.tickets.add(it)
-                        event.tickets.add(it)
-                    }
+                    )
+                } catch (e: Exception) {
+                    logger.error("Failed to create ticket for seat: '$seatInfo'", e)
+                    null
                 }
             }
+        } catch (e: Exception) {
+            logger.error("Error in createTickets for seats: '$seats'", e)
+            emptyList()
+        }
     }
 
     private fun sendConfirmationEmail(
         user: User,
         event: Event,
-        tickets: List<Ticket>,
+        tickets: List<TicketCreateDto>,
         price: Int
     ) {
         val mailStructure = MailStructure().apply {

@@ -47,7 +47,7 @@
         </div>
     </div>
     <div class="submit-container">
-        <form id="booking-form" th:action="@{/order/more/{typeHall}/{event}(event=${event.id})}" th:method="POST">
+        <form id="booking-form" th:action="@{/order/more/{typeHall}/{eventId}(typeHall = ${typeHall}, eventId=${event.id})}" th:method="POST">
             <input type="hidden" id="selectedSeats" name="seatData"/>
             <button id="reservation-button" type="submit" class="btn-sb" disabled>Купить</button>
         </form>
@@ -60,6 +60,6 @@
 
 <script src="/orderStatic/reservation.js"></script>
 
-<footer th:insert="~{base/base::basefooter}"></footer>
 </body>
+<footer th:insert="~{base/base::basefooter}"></footer>
 </html>

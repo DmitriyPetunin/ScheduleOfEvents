@@ -4,6 +4,7 @@ import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.kpfu.itis.tomatoevents.controller.BaseController
 import ru.kpfu.itis.tomatoevents.entity.Role
 import ru.kpfu.itis.tomatoevents.entity.VipApplication
 import ru.kpfu.itis.tomatoevents.repository.VipClientApplicationRepository
@@ -14,19 +15,17 @@ import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
 class VipClientApplicationService(
    private val userService: UserService,
     private val vipClientApplicationRepository: VipClientApplicationRepository
-) {
+): BaseController(userService = userService) {
 
     @Transactional
     fun approveApplication(applicationId: Long) {
 
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetailsImpl
-        val user = userService.findById(userDetails.user.id)
-            .apply {
+
+            currentUser.apply {
                 role = Role.VIP
             }
 
-        userService.save(user)
+        userService.save(currentUser)
         vipClientApplicationRepository.deleteById(applicationId)
     }
 

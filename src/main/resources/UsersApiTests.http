@@ -1,0 +1,35 @@
+### 1. Получить всех пользователей
+GET http://localhost:8080/api/users
+Accept: application/json
+
+### 2. Получить пользователя по ID
+GET http://localhost:8080/api/users/1
+Accept: application/json
+
+### 3. Создать нового пользователя
+POST http://localhost:8080/api/users
+Content-Type: application/json
+Accept: application/json
+
+{
+  "username": "newUser",
+  "email": "newuser@example.com",
+  "password": "securePassword123",
+  "firstName": "John",
+  "lastName": "Doe"
+}
+
+### 4. Обновить пользователя
+PUT http://localhost:8080/api/users/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "username": "updatedUser",
+  "email": "updated@example.com",
+  "firstName": "UpdatedName"
+}
+
+### 5. Удалить пользователя
+DELETE http://localhost:8080/api/users/3
+Accept: application/json

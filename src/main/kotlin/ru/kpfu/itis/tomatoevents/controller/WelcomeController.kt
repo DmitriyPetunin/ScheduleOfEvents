@@ -19,6 +19,7 @@ class WelcomeController{
 
         val authentication = SecurityContextHolder.getContext().authentication
         val isAuthenticated = authentication != null && authentication.isAuthenticated && authentication !is AnonymousAuthenticationToken
+        println("isAuthenticated = $isAuthenticated")
         model.addAttribute("isAuthenticated", isAuthenticated)
         return "welcome/welcome"
     }

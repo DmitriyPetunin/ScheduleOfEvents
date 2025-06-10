@@ -2,6 +2,7 @@ package ru.kpfu.itis.tomatoevents.service
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.kpfu.itis.tomatoevents.dto.TicketCreateDto
 import ru.kpfu.itis.tomatoevents.entity.Ticket
 import ru.kpfu.itis.tomatoevents.repository.TicketRepository
 import ru.kpfu.itis.tomatoevents.exception.TicketNotFoundException
@@ -18,7 +19,19 @@ class TicketService(
     }
 
     @Transactional
-    fun save(ticket: Ticket) = ticketRepository.save(ticket)
+    fun save(ticket: TicketCreateDto):Ticket {
+        return with(ticket){
+            ticketRepository.save(
+                Ticket(
+                    row = row,
+                    col = col,
+                    ownerTicket = ownerTicket,
+                    event = event,
+                    price = price
+                )
+            )
+        }
+    }
 
     fun findAllWhereEventId(eventId: Long): List<Ticket> = ticketRepository.findAllByEventId(eventId)
 }

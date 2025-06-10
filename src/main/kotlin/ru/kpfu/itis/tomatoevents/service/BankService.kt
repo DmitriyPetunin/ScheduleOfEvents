@@ -23,4 +23,8 @@ class BankService(
 
     @Transactional
     fun save(bankCard: BankCard) = bankRepository.save(bankCard)
+
+    fun findExpensiveCards(minBalance: Int): List<BankCard> {
+        return bankRepository.findByBalanceGreaterThan(minBalance)
+    }
 }

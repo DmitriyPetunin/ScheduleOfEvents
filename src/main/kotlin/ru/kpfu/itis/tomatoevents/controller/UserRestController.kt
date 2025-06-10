@@ -8,12 +8,14 @@ import jakarta.validation.Valid
 import org.springframework.http.ResponseEntity
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.web.bind.annotation.*
+import ru.kpfu.itis.tomatoevents.dto.UserDto
 import ru.kpfu.itis.tomatoevents.dto.UserRegistrationDto
 import ru.kpfu.itis.tomatoevents.dto.UserUpdateDto
 import ru.kpfu.itis.tomatoevents.entity.User
 import ru.kpfu.itis.tomatoevents.exception.UserNotFoundException
 import ru.kpfu.itis.tomatoevents.service.UserDetailsServiceImpl
 import ru.kpfu.itis.tomatoevents.service.UserService
+import ru.kpfu.itis.tomatoevents.util.toUserDto
 import java.net.URI
 
 
@@ -24,8 +26,11 @@ class UserRestController (
 ){
     @Operation(summary = "Get all users")
     @GetMapping
-    fun getAllUsers(): ResponseEntity<List<User>> {
-        return ResponseEntity.ok(userService.findAll())
+    fun getAllUsers(): ResponseEntity<List<UserDto>> {
+        val users = userService.findAllMinimal()
+        println("Actual users from DB: ${users.size}") // Проверьте количество
+        users.forEach { println(it) } // Выведите каждого пользователя
+        return ResponseEntity.ok(users)
     }
 
     @Operation(summary = "Get user by ID")
@@ -36,10 +41,10 @@ class UserRestController (
     @GetMapping("/{id}")
     fun getUserById(
         @Parameter(description = "ID of user to retrieve")
-        @PathVariable id: Long
-    ): ResponseEntity<User> {
-        val user = userService.findById(id)
-        return ResponseEntity.ok(user)
+        @PathVariable id: String
+    ): ResponseEntity<UserDto> {
+        val user = userService.findById(id.toLong())
+        return ResponseEntity.ok(user.toUserDto())
     }
 
 
@@ -56,9 +61,9 @@ class UserRestController (
     fun updateUser(
         @PathVariable id: Long,
         @RequestBody @Valid userUpdateDto: UserUpdateDto
-    ): ResponseEntity<User> {
+    ): ResponseEntity<UserDto> {
         val updatedUser = userService.update(id, userUpdateDto)
-        return ResponseEntity.ok(updatedUser)
+        return ResponseEntity.ok(updatedUser.toUserDto())
     }
 
     @Operation(summary = "Delete user by ID")

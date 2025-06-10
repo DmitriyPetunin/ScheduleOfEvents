@@ -3,6 +3,7 @@ package ru.kpfu.itis.tomatoevents.entity
 import jakarta.persistence.*
 import lombok.NoArgsConstructor
 import ru.kpfu.itis.tomatoevents.util.DatabaseTables
+import java.time.LocalDate
 import java.util.Date
 
 
@@ -50,4 +51,18 @@ data class Event(
 
     @OneToMany(mappedBy = "ownerEvent")
     var prices: MutableList<Price> = mutableListOf(),
-)
+){
+    companion object{
+        val EMPTY = Event(
+            id = 0,
+            name = "",
+            date = Date(),
+            duration = 0,
+            description = "",
+            category = "",
+            age = "",
+            owner = User.EMPTY,
+            hall = Hall.EMPTY,
+        )
+    }
+}

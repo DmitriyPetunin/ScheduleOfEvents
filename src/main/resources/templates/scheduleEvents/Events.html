@@ -55,32 +55,32 @@
     </div>
     <!--Сетка карточек-->
     <div class="row row-cols-1 row-cols-md-2 g-4 pl-20" style="margin-left: auto; margin-right: auto; max-width: 90%">
-        <div class="col" th:each="data : ${event.content}">
+        <div class="col" th:each="event : ${event.content}">
             <div class="card text-white bg-dark mb-3" style="max-width: 540px; height: 350px;">
                 <div class="row g-0" style="height: 100%;">
                     <div class="col-md-4" style="height: 100%;">
                         <img src="/branding/tomato.png" class="img-fluid rounded-start" alt="...">
-                        <div th:text="${data.getAge()}" class="age-rating">18+</div>
+                        <div th:text="${event.getAge()}" class="age-rating">18+</div>
                     </div>
                     <div class="col-md-8" style="height: 100%;">
                         <div class="card-body h-100 d-flex flex-column">
-                            <h5 th:text="${data.getName()}" class="card-title">Заголовок меропрития</h5>
-                            <h6 th:text="${data.getCategory()}" class="card-subtitle mb-2">вид мероприятия</h6>
-                            <p class="card-text mb-3" th:text="${data.getDescription()}"></p>
+                            <h5 th:text="${event.getName()}" class="card-title">Заголовок меропрития</h5>
+                            <h6 th:text="${event.getCategory()}" class="card-subtitle mb-2">вид мероприятия</h6>
+                            <p class="card-text mb-3" th:text="${event.getDescription()}"></p>
                             <div class="icon-with-date-container mb-auto">
                                 <div class="icon-with-date">
                                     <i class="bi bi-calendar4-week"></i>
-                                    <span th:text="${#dates.format(data.getDate(), 'dd-MM-yyyy')}"></span>
+                                    <span class="date" th:text="${#temporals.format(event.eventDate, 'yyyy-MM-dd')}"></span>
                                     <i class="bi bi-clock"></i>
-                                    <span th:text="${#dates.format(data.getDate(), 'HH:mm')}"></span>
+                                    <span th:text="${#temporals.format(event.eventDate, 'HH:mm')}"></span>
                                 </div>
                                 <div class="icon-with-date">
                                     <i class="bi bi-hourglass-split"></i>
-                                    <span th:text="${data.getDuration()}"></span>
+                                    <span th:text="${event.getDuration()}"></span>
                                 </div>
                             </div>
-                            <a th:if="${data != null }" class="text-decoration-none mt-auto"
-                               th:href="@{/order(type=${data.getHall().getId()}, e=${data.getId()})}">КУПИТЬ БИЛЕТЫ</a>
+                            <a th:if="${event != null }" class="text-decoration-none mt-auto"
+                               th:href="@{/order/{type}/{eventId}(type=${event.hall.id}, eventId=${event.id})}">КУПИТЬ БИЛЕТЫ</a>
                         </div>
                     </div>
                 </div>
@@ -91,13 +91,13 @@
         <li class="page-item" aria-current="page" th:each="pageNumber : ${#numbers.sequence(0, event.totalPages - 1)}"
             th:classappend="${pageNumber == event.number} ? 'active'">
             <form class="page-link"
-                  th:action="@{/events/{firstParam}/{thirdParam}/{page}(firstParam=${firstParam}, thirdParam=${thirdParam}, page=${pageNumber})}"
+                  th:action="@{/events/{firstParam}/{secondParam}/{page}(firstParam=${firstParam}, secondParam=${secondParam}, page=${pageNumber})}"
                   th:method="post">
                 <button class="page-link btn-page" type="submit" th:text="${pageNumber + 1}"></button>
             </form>
         </li>
     </ul>
 </main>
-<footer th:insert="~{base/base::basefooter}"></footer>
 </body>
+<footer th:insert="~{base/base::basefooter}"></footer>
 </html>

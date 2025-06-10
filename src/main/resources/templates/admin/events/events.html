@@ -45,9 +45,9 @@
             <td th:text="${event.id}"></td>
             <td th:text="${event.name}"></td>
             <td th:text="${event.getOwner().getEmail()}"></td>
-            <td th:text="${event.getDescription()}"></td>
+            <td th:text="${event.description}"></td>
             <td th:text="${event.hall}"></td>
-            <td th:text="${#temporals.format(event.eventDate, 'dd.MM.yyyy')}"></td>
+            <td th:text="${#dates.format(event.date, 'dd.MM.yyyy')}"></td>
             <td th:text="${event.status}"></td>
             <td th:id="editButtons">
                 <a th:class="btn" th:href="@{/admin/events/edit/{id} (id=${event.getId()})}">Редактировать</a>
@@ -72,6 +72,6 @@
 <div id="sortMessage">Мероприятия отсортированы</div>
 
 <button onclick="topFunction()" id="scrollBtn" title="Go to top">TOP</button>
-<footer th:insert="~{base/base::basefooter}"></footer>
 </body>
+<footer th:insert="~{base/base::basefooter}"></footer>
 </html>

@@ -21,12 +21,13 @@ class ChatController(
     private val chatMessageService: ChatMessageService,
     private val userService: UserService,
 ) {
+
+
     @GetMapping("/chat")
     fun showChatPage(model: Model): String {
         val authentication = SecurityContextHolder.getContext().authentication
         val principal = authentication?.principal
-        
-        // Если пользователь авторизован, используем его имя
+
         if (principal is UserDetailsImpl) {
             println("зашли в условие")
             val currentUser = userService.findById(principal.user.id)

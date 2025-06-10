@@ -20,11 +20,11 @@ class ReservationController(
 ) {
     private val mapper = ObjectMapper()
 
-    @GetMapping
+    @GetMapping("{type}/{eventId}")
     fun showPage(
+        @PathVariable("type") type: String,
+        @PathVariable("eventId") eventId: Long,
         model: Model,
-        @RequestParam("type") type: Int,
-        @RequestParam("e") eventId: Long
     ): String {
         val event = eventsService.findById(eventId)
 
@@ -45,6 +45,9 @@ class ReservationController(
             e.printStackTrace()
             Triple("", "", "")
         }
+        println("jsonReservedSeats = $jsonReservedSeats")
+        println("jsonPriceSeats = $jsonPriceSeats")
+        println("jsonPriceId = $jsonPriceId")
 
         with(model) {
             addAttribute("seatData", "")
@@ -54,21 +57,22 @@ class ReservationController(
             addAttribute("priceId", jsonPriceId)
             addAttribute("time", formattedDateTime)
             addAttribute("priceSeatsForHtml", event.prices.map { it.price }.sorted())
-            addAttribute("typeHall", type)
+            addAttribute("typeHall", type.toInt())
         }
 
         return "order/show"
     }
 
-    @PostMapping("/more/{event}")
+    @PostMapping("/more/{typeHall}/{eventId}")
     fun checkSeats(
         @ModelAttribute("seatData") seatData: String,
-        @PathVariable("event") eventId: Int,
-        @PathVariable("event") type: Int
+        @PathVariable("eventId") eventId: Int,
+        @PathVariable("typeHall") typeHall: Int
     ): String {
         if (seatData.isBlank()) {
-            return "redirect:/order?type=${type}&e=$eventId&error=no_seats_selected"
+            return "redirect:/order?type=${typeHall}&e=$eventId&error=no_seats_selected"
         }
+        println("seatData = $seatData")
 
         return "redirect:/payment?e=$eventId&seats=${seatData}"
     }

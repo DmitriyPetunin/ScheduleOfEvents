@@ -22,25 +22,22 @@ import ru.kpfu.itis.tomatoevents.service.UserService
 class ClientController(
     private val vipClientApplicationService: VipClientApplicationService,
     private val userService: UserService
-) {
+): BaseController(userService = userService) {
 
     private val logger = LoggerFactory.getLogger(this::class.java)
 
     @GetMapping("/register")
     fun submitForm(model: Model, redirectAttributes: RedirectAttributes): String {
         return try {
-            val authentication = SecurityContextHolder.getContext().authentication
-            val userDetails = authentication.principal as UserDetailsImpl
-            val user = userService.findById(userDetails.user.id)
 
-            model.addAttribute("user", user)
+            model.addAttribute("user", currentUser)
             model.addAttribute("registrationDto", VipClientRegistrationDto(
-                email = user.email ?: "",
-                firstName = user.firstName ?: "",
-                lastName = user.lastName ?: "",
+                email = currentUser.email ?: "",
+                firstName = currentUser.firstName ?: "",
+                lastName = currentUser.lastName ?: "",
             ))
 
-            if (vipClientApplicationService.findByOwnerId(user.id) != null) {
+            if (vipClientApplicationService.findByOwnerId(currentUser.id) != null) {
                 "client/success"
             } else {
                 "client/register"
@@ -63,12 +60,11 @@ class ClientController(
         return try {
             logger.info("Starting VIP client registration process for email: ${registrationDto.email}")
 
-            val authentication = SecurityContextHolder.getContext().authentication
-            val userDetails = authentication.principal as UserDetailsImpl
 
-            logger.debug("Authenticated user: ${userDetails.username}")
 
-            val registeredUser = userService.registerVipUser(registrationDto, userDetails.user.id)
+            logger.debug("Authenticated user: ${currentUser.userName}")
+
+            val registeredUser = userService.registerVipUser(registrationDto, currentUser.id)
 
             vipClientApplicationService.save(VipApplication(applicant = registeredUser))
 
