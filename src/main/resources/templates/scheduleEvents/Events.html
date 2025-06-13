@@ -72,7 +72,7 @@
                                     <i class="bi bi-calendar4-week"></i>
                                     <span class="date" th:text="${#temporals.format(event.eventDate, 'yyyy-MM-dd')}"></span>
                                     <i class="bi bi-clock"></i>
-                                    <span th:text="${#temporals.format(event.eventDate, 'HH:mm')}"></span>
+                                    <span th:text="${#temporals.format(event.eventTime, 'HH:mm')}"></span>
                                 </div>
                                 <div class="icon-with-date">
                                     <i class="bi bi-hourglass-split"></i>

@@ -46,10 +46,10 @@ data class Event(
     @Column(name = "status")
     var status: Boolean = false,
 
-    @OneToMany(mappedBy = "event")
+    @OneToMany(mappedBy = "event",cascade = [CascadeType.ALL], orphanRemoval = true)
     var tickets: MutableList<Ticket> = mutableListOf(),
 
-    @OneToMany(mappedBy = "ownerEvent")
+    @OneToMany(mappedBy = "ownerEvent",cascade = [CascadeType.ALL], orphanRemoval = true)
     var prices: MutableList<Price> = mutableListOf(),
 ){
     companion object{

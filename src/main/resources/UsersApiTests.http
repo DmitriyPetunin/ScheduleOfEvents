@@ -12,11 +12,9 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "username": "newUser",
+  "userName": "newUser",
   "email": "newuser@example.com",
-  "password": "securePassword123",
-  "firstName": "John",
-  "lastName": "Doe"
+  "password": "securePassword123"
 }
 
 ### 4. Обновить пользователя
@@ -25,9 +23,8 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "username": "updatedUser",
-  "email": "updated@example.com",
-  "firstName": "UpdatedName"
+  "firstName": "UpdatedName",
+  "lastName": "UpdatedName"
 }
 
 ### 5. Удалить пользователя

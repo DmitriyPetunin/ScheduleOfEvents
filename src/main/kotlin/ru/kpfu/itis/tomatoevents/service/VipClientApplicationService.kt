@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional
 import ru.kpfu.itis.tomatoevents.controller.BaseController
 import ru.kpfu.itis.tomatoevents.entity.Role
 import ru.kpfu.itis.tomatoevents.entity.VipApplication
+import ru.kpfu.itis.tomatoevents.exception.VipApplicationNotFoundException
 import ru.kpfu.itis.tomatoevents.repository.VipClientApplicationRepository
 import ru.kpfu.itis.tomatoevents.security.UserDetailsImpl
 
@@ -20,12 +21,14 @@ class VipClientApplicationService(
     @Transactional
     fun approveApplication(applicationId: Long) {
 
-
-            currentUser.apply {
-                role = Role.VIP
-            }
-
-        userService.save(currentUser)
+        val application = vipClientApplicationRepository.findById(applicationId)
+            .orElseThrow { throw VipApplicationNotFoundException(message = "vip application doesnt exist with id $applicationId") }
+        val user = application.applicant
+        user.apply {
+            role = Role.VIP
+            SecurityContextHolder.getContext().authentication = null
+        }
+        userService.save(user)
         vipClientApplicationRepository.deleteById(applicationId)
     }
 

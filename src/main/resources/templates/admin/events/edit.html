@@ -39,7 +39,7 @@
                 <div class="input-box">
                     <span class="details">Время начала мероприятия</span>
                     <label>
-                        <input type="time" th:id="eventTime" th:name="eventTime" placeholder="Время" th:value="${#temporals.format(event.eventDate, 'HH:mm')}" required/>
+                        <input type="time" th:id="eventTime" th:name="eventTime" placeholder="Время" th:value="${#temporals.format(event.eventTime, 'HH:mm')}" required/>
                     </label>
                 </div>
                 <div class="input-box duration">

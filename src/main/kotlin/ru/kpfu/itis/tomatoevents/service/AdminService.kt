@@ -66,7 +66,7 @@ class AdminService(
             userName = "vip",
             email = "vip@example.com",
             password = passwordEncoder.encode("vip"),
-            role = Role.ADMIN
+            role = Role.VIP
         )
     }
 }

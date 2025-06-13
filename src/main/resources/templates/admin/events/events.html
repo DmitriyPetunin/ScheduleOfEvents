@@ -46,7 +46,7 @@
             <td th:text="${event.name}"></td>
             <td th:text="${event.getOwner().getEmail()}"></td>
             <td th:text="${event.description}"></td>
-            <td th:text="${event.hall}"></td>
+            <td th:text="${event.hall.name}"></td>
             <td th:text="${#dates.format(event.date, 'dd.MM.yyyy')}"></td>
             <td th:text="${event.status}"></td>
             <td th:id="editButtons">

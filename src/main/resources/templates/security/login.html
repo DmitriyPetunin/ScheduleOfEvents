@@ -27,6 +27,16 @@
 <!--            <label class="checkbox"><input type="checkbox"/>Запомнить меня</label>-->
 <!--        </div>-->
         <button type="submit" class="btn">Войти</button>
+
+        <div class="divider">
+            <span class="divider-text">или</span>
+        </div>
+
+        <a th:href="@{/oauth/google}" class="google-btn">
+            <span class="material-icons google-icon">&#xE853;</span>
+            Войти через Google
+        </a>
+
         <div class="register-link">
             <p>Ещё не зарегистрировались? <a class="registration" href="/registration">Регистрация</a></p>
         </div>

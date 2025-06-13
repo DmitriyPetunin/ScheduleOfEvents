@@ -160,7 +160,7 @@ class OAuthController(
                         val authentication = UsernamePasswordAuthenticationToken(
                             user.email,
                             null,
-                            listOf(SimpleGrantedAuthority("ROLE_${user.role.name}"))
+                            listOf(SimpleGrantedAuthority(user.role.name))
                         )
                         logger.info("[OAuth] Setting security context")
                         SecurityContextHolder.getContext().authentication = authentication

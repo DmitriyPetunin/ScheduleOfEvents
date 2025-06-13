@@ -59,6 +59,11 @@
                        th:text="${user.getEmail()} ? ${user.getEmail()} : 'Почта не указана'"/>
                 </div>
 
+                <div class="text-field">
+                    <p th:class="${user.role.name()} ? 'area-for-mail-text' : 'area-for-default-mail-text'"
+                       th:text="${user.role.name()} ? ${user.role.name()}"/>
+                </div>
+
             </div>
 
             <img src="/profileViewStatic/images/Реклама.png" alt="Картинка" class="add-image">
