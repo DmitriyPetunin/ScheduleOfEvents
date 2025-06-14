@@ -1,5 +1,6 @@
 package ru.kpfu.itis.tomatoevents.controller
 
+import jakarta.servlet.http.HttpSession
 import jakarta.validation.Valid
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Controller
@@ -24,19 +25,31 @@ class SecurityController(
     fun loginPage(
         @RequestParam(required = false) error: String?,
         @RequestParam(required = false) logout: String?,
-        model: Model
+        model: Model,
+        session: HttpSession
     ): String {
         if (error != null) {
             model.addAttribute("error", "Неверное имя пользователя или пароль")
+
+            val attempts = (session.getAttribute("loginAttempts") as? Int ?: 0) + 1
+            session.setAttribute("loginAttempts", attempts)
+
+            if (attempts > 3) {
+                model.addAttribute("showCaptcha", true)
+            }
         }
         if (logout != null) {
             model.addAttribute("message", "Вы успешно вышли из системы")
+            session.invalidate()
         }
         return "security/login"
     }
 
     @GetMapping("registration")
-    fun registerPage(model: Model): String {
+    fun registerPage(model: Model,session: HttpSession): String {
+        if (session.getAttribute("user") != null) {
+            return "redirect:/"
+        }
         model.addAttribute("user",UserRegistrationDto())
         return "security/registration"
     }
@@ -46,7 +59,8 @@ class SecurityController(
         @ModelAttribute("user")
         @Valid userDto:UserRegistrationDto,
         bindingResult: BindingResult,
-        model: Model
+        model: Model,
+        session: HttpSession
     ):String{
 
         validator.validate(userDto,bindingResult)
@@ -57,7 +71,11 @@ class SecurityController(
         }
 
         return try {
-            userService.register(userDto)
+            val user = userService.register(userDto)
+            session.setAttribute("user", user)
+            session.setAttribute("userId", user.id)
+            session.setAttribute("username", user.userName)
+            session.maxInactiveInterval = 30 * 60
             "redirect:/login?success"
         }catch (e: RuntimeException){
             when(e){
