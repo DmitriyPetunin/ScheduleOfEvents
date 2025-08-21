@@ -43,6 +43,7 @@ class ChatController(
         return "chat/chat"
     }
 
+
     @MessageMapping("/chat.send")
     fun sendMessage(@Payload dto: ChatMessageDto) {
         try {

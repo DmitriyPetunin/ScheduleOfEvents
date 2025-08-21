@@ -25,15 +25,14 @@ let usdRate = 0; // Будем хранить курс здесь
 
 async function fetchUsdRate() {
     try {
-        // Используем API Центробанка России (пример)
         const response = await fetch('https://www.cbr-xml-daily.ru/daily_json.js');
         const data = await response.json();
         usdRate = data.Valute.USD.Value;
         console.log('Текущий курс USD:', usdRate);
     } catch (error) {
         console.error('Ошибка при получении курса USD:', error);
-        // Можно установить курс по умолчанию, если API не доступно
-        usdRate = 90; // Примерное значение
+
+        usdRate = 90;
     }
 }
 document.addEventListener('DOMContentLoaded', fetchUsdRate);
